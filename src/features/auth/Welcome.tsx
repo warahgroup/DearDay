@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { signIn } from '@/app/session';
 import { setCoverPalette, useCoverPalette, useMotif } from '@/app/ThemeRoot';
-import { isPractice } from '@/backend';
+import { isDemo, isPractice } from '@/backend';
 import { Button, cx, Field, Input, Sheet } from '@/components/ui';
 import { useOnline } from '@/db/hooks';
 import { CoverFace } from '@/features/diary/book/covers';
@@ -68,7 +68,7 @@ export function Welcome() {
             </Button>
             {!online && <p className="font-medium">Connect to the internet to sign in for the first time.</p>}
             {error && <p role="alert" className="font-semibold text-danger">{error}</p>}
-            {isPractice() && <p className="max-w-[40ch] text-muted">Practice mode: this is a stand-in for Google sign-in. The real one turns on when Supabase is connected.</p>}
+            {isPractice() && <p className="max-w-[40ch] text-muted">{isDemo ? 'This is a demo. Your diary stays in this browser and is not backed up. The sign-in is a stand-in, not Google.' : 'Practice mode: this is a stand-in for Google sign-in. The real one turns on when Supabase is connected.'}</p>}
           </div>
         </div>
       </main>
@@ -99,7 +99,7 @@ function PracticeSignIn({ onClose, onPick }: { onClose: () => void; onPick: (who
       </div>
       <form className="mt-5 grid gap-3 border-t border-line pt-4" onSubmit={(e) => { e.preventDefault(); onPick({ name: name.trim(), email: email.trim() }); }}>
         <Field label="Your name">{(id) => <Input id={id} required value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />}</Field>
-        <Field label="Any email, real or made up" hint="It stays on this computer.">{(id) => <Input id={id} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />}</Field>
+        <Field label="Any email, real or made up" hint="It stays in this browser.">{(id) => <Input id={id} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />}</Field>
         <Button type="submit" variant="soft">Use this account</Button>
       </form>
     </Sheet>

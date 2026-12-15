@@ -34,7 +34,7 @@ const Space = page(() => import('@/features/space/Space'), 'Space');
 export function App() {
   return (
     <Oops>
-      <BrowserRouter><Gate /></BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}><Gate /></BrowserRouter>
       <ConfirmHost />
       <Toasts />
       <UpdatePrompt />
@@ -107,7 +107,7 @@ class Oops extends Component<{ children: ReactNode }, { error: Error | null }> {
     if (!this.state.error) return this.props.children;
     return (
       <div className="grid min-h-dvh place-items-center bg-page">
-        <Empty title="This page could not open" action={<Button onClick={() => location.assign('/')}>Go to Home</Button>}>
+        <Empty title="This page could not open" action={<Button onClick={() => location.assign(import.meta.env.BASE_URL)}>Go to Home</Button>}>
           Your writing is saved on this device. Reloading usually fixes this. ({this.state.error.message})
         </Empty>
       </div>

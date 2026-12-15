@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { deleteAccount, signOut, updateAccount } from '@/app/session';
 import { choose, toast, toastError } from '@/app/ui';
-import { isPractice } from '@/backend';
+import { isDemo, isPractice } from '@/backend';
 import { Button, Field, Input, Sheet, SwitchRow } from '@/components/ui';
 import { db } from '@/db/db';
 import { setProfile, setSettings, useOnline, useProfile, useSettings } from '@/db/hooks';
@@ -52,7 +52,7 @@ export function Profile() {
           <Button type="submit" variant="line" disabled={!draft?.trim()}>Save</Button>
         </form>
       </Block>
-      <Block title="Account" hint={isPractice() ? 'This is a practice account on this PC. It is not connected to Google.' : 'Signed in with Google.'}>
+      <Block title="Account" hint={isDemo ? 'This is a demo account in this browser. It is not connected to Google.' : isPractice() ? 'This is a practice account on this PC. It is not connected to Google.' : 'Signed in with Google.'}>
         <dl className="grid max-w-md gap-3">
           <div className="flex justify-between gap-4 border-b border-line pb-3"><dt className="text-muted">Email</dt><dd className="truncate font-semibold">{account?.email}</dd></div>
           <div className="flex justify-between gap-4 border-b border-line pb-3"><dt className="text-muted">Joined</dt><dd className="font-semibold">{account && fmtDate(localDateOf(account.createdAt))}</dd></div>
@@ -118,10 +118,10 @@ export function Privacy() {
     const waiting = await db().outbox.count();
     const a = await choose({
       title: 'Sign out?', confirm: '',
-      body: waiting ? `${waiting} ${waiting === 1 ? 'change has' : 'changes have'} not been backed up yet. Removing this device's copy now would lose them.` : 'Your diary is backed up.',
+      body: isDemo ? 'This demo has no backup. Your diary is only in this browser.' : waiting ? `${waiting} ${waiting === 1 ? 'change has' : 'changes have'} not been backed up yet. Removing this device's copy now would lose them.` : 'Your diary is backed up.',
       choices: [
         { id: 'keep', label: 'Sign out and keep my diary here', hint: 'Signing in again on this device is quick. Best for your own device.' },
-        { id: 'remove', label: waiting ? 'Sign out and lose what is not backed up' : 'Sign out and remove my diary from this device', hint: 'Best for a shared device. Your backup is not touched.' },
+        isDemo ? { id: 'remove', label: 'Sign out and erase my diary', hint: 'It cannot be brought back unless you exported it first.' } : { id: 'remove', label: waiting ? 'Sign out and lose what is not backed up' : 'Sign out and remove my diary from this device', hint: 'Best for a shared device. Your backup is not touched.' },
       ],
     });
     if (a) await signOut({ removeLocal: a === 'remove' }).catch(toastError);
@@ -135,7 +135,7 @@ export function Privacy() {
       <Block title="Where your diary lives">
         <ul className="grid list-disc gap-2 pl-5">
           <li>Everything is kept on this device, in your browser's storage, so it opens without the internet.</li>
-          <li>{isPractice() ? 'In practice mode, backups go to a folder on this PC. Nothing is sent to the internet.' : 'A backup is kept in your own area of the cloud database, which other accounts cannot read.'}</li>
+          <li>{isDemo ? 'This demo has no backup. Clearing this site from your browser erases your diary, so export a copy now and then.' : isPractice() ? 'In practice mode, backups go to a folder on this PC. Nothing is sent to the internet.' : 'A backup is kept in your own area of the cloud database, which other accounts cannot read.'}</li>
           <li>Pages are not end-to-end encrypted. Anyone who can unlock this device and this browser can open your diary, so use a screen lock.</li>
           <li>DearDay does not read your pages to show ads, and no AI service is connected to it.</li>
         </ul>

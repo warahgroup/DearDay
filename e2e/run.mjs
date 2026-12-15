@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { launch, onboard, open, OUT, PHONE, shot, signIn, URL, verifyPhone } from './kit.mjs';
 
 const only = process.argv[2];
+// The website version keeps no backup, and a static host answers app addresses with its 404 page, which holds the app.
+const demo = process.env.E2E_DEMO === '1';
 const browser = await launch();
 const email = `mira${Date.now()}@dearday.test`;
 const { page, problems, ctx } = await open(browser);
@@ -15,7 +17,7 @@ const step = async (name, fn) => {
     await shot(page, `fail-${name.replace(/\W+/g, '-')}`);
     for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
   }
-  const real = problems.splice(0).filter((p) => !p.includes('402')); // 402 is the declined practice payment
+  const real = problems.splice(0).filter((p) => !p.includes('402') && !(demo && p.includes('404'))); // 402 is the declined practice payment
   if (real.length) { console.log('      page errors:', real.join('\n      ')); failed++; }
 };
 const btn = (name, root = page) => root.getByRole('button', { name, exact: typeof name === 'string' });
@@ -215,7 +217,7 @@ await step('my space', async () => {
   await go('/calendar'); await page.waitForTimeout(600); await shot(page, '62-calendar-dark');
   await go('/space/appearance'); await page.getByRole('radio', { name: 'Marigold' }).click(); await page.waitForTimeout(500);
 });
-await step('second device', async () => {
+if (!demo) await step('second device', async () => {
   await go('/'); await page.getByText('Saved on this PC').first().waitFor({ timeout: 20000 });
   const two = await open(browser, PHONE);
   try {

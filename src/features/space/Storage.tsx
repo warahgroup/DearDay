@@ -3,7 +3,7 @@ import { Download, RefreshCw, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { install, useInstall } from '@/app/install';
 import { toast, toastError } from '@/app/ui';
-import { isPractice } from '@/backend';
+import { isDemo, isPractice } from '@/backend';
 import { Button } from '@/components/ui';
 import { db } from '@/db/db';
 import { useOnline } from '@/db/hooks';
@@ -51,7 +51,7 @@ export function Storage() {
       toast(`Added ${added} ${added === 1 ? 'item' : 'items'}.${same ? ` ${same} were already here.` : ''}`);
     } catch (e) { toastError(e); } finally { setStep(''); }
   };
-  const status = !online ? 'You are offline. Changes wait here and back up when you reconnect.'
+  const status = isDemo ? (waiting.length ? 'Saving…' : 'Saved in this browser.') : !online ? 'You are offline. Changes wait here and back up when you reconnect.'
     : phase === 'syncing' ? 'Backing up…'
     : phase === 'signed-out' ? 'Paused, because your sign-in has ended.'
     : phase === 'error' ? message || 'Some changes could not be backed up.'
@@ -59,10 +59,10 @@ export function Storage() {
   return (
     <>
       {conflicts.length > 0 && <Block title="Choose what to keep" hint="These were changed on two devices before they could sync. Nothing has been thrown away."><div className="grid gap-4">{conflicts.map((c) => <ConflictCard key={c.key} conflict={c} />)}</div></Block>}
-      <Block title="Backup" hint={isPractice() ? 'Practice mode: backups are kept in the .dearday-dev folder on this PC, not on the internet.' : 'Your diary is copied to your private cloud area.'}>
+      <Block title={isDemo ? 'Your diary' : 'Backup'} hint={isDemo ? 'This demo has no backup. Clearing this site from your browser erases your diary, so export a copy now and then.' : isPractice() ? 'Practice mode: backups are kept in the .dearday-dev folder on this PC, not on the internet.' : 'Your diary is copied to your private cloud area.'}>
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[3px] border border-border p-5 shadow-(--sh-1)">
-          <div><p role="status" className="font-heading text-[1.3rem] leading-tight text-primary-ink">{status}</p><p className="text-sm text-muted">{lastSync ? `Last backed up ${fmtDateTime(lastSync)}` : 'Not backed up yet'}</p></div>
-          <Button disabled={!online || phase === 'syncing'} onClick={() => void retryFailed()}><RefreshCw size={17} />Back up now</Button>
+          <div><p role="status" className="font-heading text-[1.3rem] leading-tight text-primary-ink">{status}</p>{!isDemo && <p className="text-sm text-muted">{lastSync ? `Last backed up ${fmtDateTime(lastSync)}` : 'Not backed up yet'}</p>}</div>
+          {!isDemo && <Button disabled={!online || phase === 'syncing'} onClick={() => void retryFailed()}><RefreshCw size={17} />Back up now</Button>}
         </div>
         {failed.length > 0 && <ul className="mt-3 grid gap-1 text-sm">{failed.slice(0, 5).map((o) => <li key={o.key}><strong>{WHAT[o.table]}:</strong> {o.error}</li>)}</ul>}
       </Block>

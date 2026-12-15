@@ -10,7 +10,7 @@ export async function askPermission(): Promise<boolean> {
 
 export async function showNotification(title: string, body: string, url: string, tag: string) {
   if (permission() !== 'granted') return;
-  const options = { body, tag, icon: '/icon-192.png', data: { url } };
+  const options = { body, tag, icon: `${import.meta.env.BASE_URL}icon-192.png`, data: { url } };
   const reg = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
   if (reg?.active) return void reg.showNotification(title, options);
   try {

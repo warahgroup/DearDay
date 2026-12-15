@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages && node -e \"fs.copyFileSync('dist-pages/index.html','dist-pages/404.html')\"",
+    "publish:pages": "node scripts/publish.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

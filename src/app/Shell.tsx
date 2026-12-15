@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { CloudOff, PenLine, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { isPractice } from '@/backend';
+import { isDemo, isPractice } from '@/backend';
 import { CalendarIcon, CreateIcon, DiaryIcon, HomeIcon, SpaceIcon } from '@/components/NavIcons';
 import { cx, Ornament } from '@/components/ui';
 import { db } from '@/db/db';
@@ -90,10 +90,10 @@ function AccountCorner() {
   const { phase } = useSync();
   const online = useOnline();
   const text = !online ? (pending ? `Offline, ${pending} waiting` : 'Offline')
-    : phase === 'syncing' ? 'Backing up…'
+    : phase === 'syncing' ? (isDemo ? 'Saving…' : 'Backing up…')
     : phase === 'error' ? 'Backup needs a look'
     : pending ? `${pending} to back up`
-    : isPractice() ? 'Saved on this PC' : 'Backed up';
+    : isDemo ? 'Saved in this browser' : isPractice() ? 'Saved on this PC' : 'Backed up';
   return (
     <Link to="/space/storage" className="flex items-center gap-3 text-foil">
       <Avatar size={40} />

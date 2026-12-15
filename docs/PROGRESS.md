@@ -51,3 +51,9 @@ Each part of the app borrows from a physical thing: the frame is a cloth-bound b
 - Page sound is off until someone turns it on, in the diary or under My Space, Appearance.
 - `supabase/migrations/0002_bookshelf.sql` adds the cover, foil and ribbon of each diary. It has only run in the test database.
 - `e2e/look.mjs` photographs any screen: `node e2e/look.mjs phone lavender-dark /diary`.
+
+## The website demo
+
+- `src/backend/device.ts` replaces the practice server. It is only used by `npm run build:pages`.
+- 19 walkthroughs passed on it, served from a `/DearDay/` folder as GitHub does. `e2e/pages.mjs` also checks offline use, signing out and that another browser sees nothing.
+- The sticker artwork, including the paid packs, can be copied from a public repository and from the website.

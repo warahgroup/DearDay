@@ -33,6 +33,12 @@ The practice sign-in has no password, so do not put it on the internet.
 
 **Shop owner:** sign in with `owner@dearday.test` and open My Space, then Shop studio. Nobody else sees it. Change the address with the `DEARDAY_OWNER_EMAILS` environment variable.
 
+## The website demo
+
+https://warahgroup.github.io/DearDay/
+
+GitHub Pages has no server, so `npm run build:pages` makes a version where everything stays in each visitor's own browser. Sign-in, phone codes and payments are stand-ins, and nothing is backed up. Clearing the browser erases that diary. To put a new version online, run `npm run publish:pages`. It needs `gh auth login` first.
+
 ## Checks
 
 ```powershell

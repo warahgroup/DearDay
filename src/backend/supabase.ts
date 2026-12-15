@@ -105,7 +105,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     mode: 'supabase',
 
     async signInWithGoogle() {
-      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + import.meta.env.BASE_URL } });
       if (error) fail(error);
       return null; // The browser is on its way to Google.
     },
