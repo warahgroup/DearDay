@@ -1,0 +1,70 @@
+/* What makes each room of DearDay its own: the desk on Home, the planner, the to-do pad. */
+@layer components {
+/* The painted corner sits where nothing is written: the foot of a spread, or the top of a phone page. */
+.corner-foot { width: 210px; margin: auto -26px -34px auto; transform: scaleX(-1); pointer-events: none; }
+.corner-top { position: absolute; top: -24px; right: -20px; width: 118px; transform: scale(-1); pointer-events: none; }
+
+/* Home: the diary lying on the desk, ready to open. */
+.desk-diary { position: relative; display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 26px; align-items: center; padding: 18px 20px 20px; border: 1px solid var(--border); border-radius: 4px; background: linear-gradient(100deg, color-mix(in srgb, var(--wash) 90%, transparent), transparent 75%); }
+.desk-diary > button { position: relative; aspect-ratio: 360 / 520; rotate: -3.5deg; border-radius: 2px 5px 5px 2px; box-shadow: 3px 3px 0 -1px #f4e9d0, 4px 4px 0 -1px #cdb98f, 0 14px 20px -8px hsl(var(--shadow) / 0.6); transition: transform 240ms var(--ease-out-strong); }
+.desk-diary > button:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .desk-diary > button:hover { transform: translateY(-4px) rotate(1.5deg); } }
+@media (max-width: 480px) { .desk-diary { grid-template-columns: 98px minmax(0, 1fr); gap: 18px; padding: 16px 14px 18px; } }
+
+.tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: solid var(--line); border-width: 1px 0 0 1px; }
+.tool-tile { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 76px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 0.95rem; font-weight: 500; transition: background-color 140ms ease, transform 160ms var(--ease-out-strong); }
+.tool-tile svg { width: 23px; height: 23px; color: var(--accent-ink); stroke-width: 1.45; }
+.tool-tile:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) { .tool-tile:hover { background: var(--wash); } }
+
+/* A line in a day planner: the hour, a stroke of ink, and what it is. */
+.agenda { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 52px; padding: 6px 4px 6px 2px; border-bottom: 1px solid var(--line); }
+.agenda > .when { font: italic 1.02rem/1.15 var(--font-heading); color: var(--muted); text-align: right; }
+.agenda > .what { position: relative; padding-left: 14px; }
+.agenda > .what::before { content: ''; position: absolute; inset: 2px auto 2px 0; width: 4px; border-radius: 2px 4px 3px 2px; background: var(--ink, var(--accent)); }
+@media (hover: hover) and (pointer: fine) { a.agenda:hover, button.agenda:hover { background: color-mix(in srgb, var(--wash) 70%, transparent); } }
+
+.slip { position: relative; padding: 22px 20px 10px; background-color: color-mix(in srgb, var(--accent) 13%, var(--page)); box-shadow: var(--sh-2); border-radius: 2px; rotate: -0.6deg; }
+.textured .slip, .textured .pad, .textured .day-leaf, .textured .invite { background-image: var(--grain); }
+/* An idea written on a torn piece of paper. */
+.scrap { position: relative; display: block; min-width: 0; padding: 15px 16px 14px; background: var(--wash); clip-path: polygon(0 3%, 6% 0, 18% 2%, 34% 0, 52% 2.5%, 71% 0, 88% 2%, 100% 0, 100% 100%, 0 100%); }
+
+/* The planner */
+.day-cell { position: relative; min-width: 0; min-height: 62px; padding: 4px; cursor: pointer; text-align: left; transition: background-color 120ms ease; }
+@media (min-width: 640px) { .day-cell { min-height: 114px; padding: 6px 7px; } }
+.day-cell[aria-selected='true'] { z-index: 1; background: var(--wash-accent); box-shadow: inset 0 0 0 2px var(--primary-ink); }
+@media (hover: hover) and (pointer: fine) { .day-cell:not([aria-selected='true']):hover { background: var(--wash); } }
+.day-num { display: grid; place-items: center; width: 29px; height: 29px; font: 1.16rem/1 var(--font-heading); }
+/* Today is ringed by hand. */
+.day-num.today { position: relative; color: var(--accent-ink); font-weight: 700; }
+.day-num.today::after { content: ''; position: absolute; inset: -2px -3px; background: var(--accent-ink); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 38' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M27 4C17 0 5 6 3 17c-2 11 8 18 18 17 10 0 17-8 16-17C36 8 27 2 16 4'/%3E%3C/svg%3E") center / 100% 100%; }
+.ink-event { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 6px 1px 8px; font-size: 0.9rem; line-height: 1.45; border-radius: 2px; color: var(--text); background: linear-gradient(90deg, var(--ink) 3px, color-mix(in srgb, var(--ink) 17%, transparent) 3px); }
+.time-event { position: absolute; overflow: hidden; padding: 4px 6px 4px 11px; border-radius: 2px; font-size: 0.94rem; line-height: 1.2; background: linear-gradient(90deg, var(--ink) 4px, color-mix(in srgb, var(--ink) 18%, var(--page)) 4px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent); }
+
+/* One leaf of a tear-off calendar. */
+.day-leaf { position: relative; align-self: start; padding: 0 22px 22px; background-color: var(--page); border: 1px solid var(--border); border-radius: 0 0 4px 4px; box-shadow: var(--sh-2); }
+.day-leaf::before { content: ''; display: block; height: 22px; margin: 0 -23px 16px; background: radial-gradient(circle at 50% 13px, var(--page-deep) 4px, transparent 4.6px) 0 0 / 34px 22px, var(--weave) 0 0 / 170px, var(--cloth); border-bottom: 2px solid color-mix(in srgb, var(--foil) 60%, var(--cloth)); }
+.day-leaf .big { font: 4.6rem/0.9 var(--font-heading); color: var(--accent-ink); }
+
+/* An event reads like an invitation card. */
+.invite { position: relative; display: flex; align-items: flex-start; gap: 24px; padding: 34px 36px 36px; background-color: var(--page); box-shadow: var(--sh-2); border: 1px solid var(--border); }
+.invite::before { content: ''; position: absolute; inset: 9px; border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); outline: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); outline-offset: -5px; pointer-events: none; }
+@supports (corner-shape: scoop) { .invite::before { border-radius: 16px; corner-shape: scoop; } }
+@media (max-width: 639px) { .invite { padding: 28px 26px; } }
+.invite svg { color: var(--accent-ink); }
+
+/* A to-do pad with its red margin. */
+.pad { position: relative; padding: 20px 22px 18px 8px; background-color: var(--page); border: 1px solid var(--border); box-shadow: var(--sh-2), 4px 5px 0 -1px var(--page), 4px 5px 0 0 var(--border); }
+.pad::before { content: ''; position: absolute; inset: 0 auto 0 56px; border-left: 3px double color-mix(in srgb, var(--accent) 60%, transparent); pointer-events: none; }
+.pad > section > h2 { margin-left: 64px; }
+.pad .task { border-bottom: 1px solid color-mix(in srgb, var(--secondary) 42%, transparent); }
+.pad .task > button:nth-child(2) { padding-left: 15px; }
+.tick { display: grid; place-items: center; width: 22px; height: 22px; border: 1.6px solid var(--primary-ink); border-radius: 4px 3px 5px 3px; transition: background-color 150ms ease; }
+.tick[data-on] { background: var(--wash-accent); }
+.tick svg { width: 25px; height: 25px; margin: -6px -4px 0 0; overflow: visible; color: var(--accent-ink); }
+.tick path { stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset 220ms var(--ease-out-strong); }
+.tick[data-on] path { stroke-dashoffset: 0; }
+
+.entry-card { transition: transform 200ms var(--ease-out-strong); }
+@media (hover: hover) and (pointer: fine) { .entry-card:hover { transform: translateY(-2px); } }
+}

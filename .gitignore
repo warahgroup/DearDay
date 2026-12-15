@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+.dearday-dev
+.env
+.env.*
+!.env.example
+*.log
+e2e/out
+.dearday-e2e*

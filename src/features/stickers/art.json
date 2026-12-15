@@ -1,0 +1,558 @@
+{
+ "free": [
+  {
+   "id": "mood-great",
+   "name": "Great",
+   "category": "Emotions"
+  },
+  {
+   "id": "mood-good",
+   "name": "Good",
+   "category": "Emotions"
+  },
+  {
+   "id": "mood-calm",
+   "name": "Calm",
+   "category": "Emotions"
+  },
+  {
+   "id": "mood-tired",
+   "name": "Tired",
+   "category": "Emotions"
+  },
+  {
+   "id": "mood-low",
+   "name": "Low",
+   "category": "Emotions"
+  },
+  {
+   "id": "mood-upset",
+   "name": "Upset",
+   "category": "Emotions"
+  },
+  {
+   "id": "sun",
+   "name": "Morning sun",
+   "category": "Nature"
+  },
+  {
+   "id": "moon",
+   "name": "Sleepy moon",
+   "category": "Nature"
+  },
+  {
+   "id": "mushroom",
+   "name": "Mushroom",
+   "category": "Nature"
+  },
+  {
+   "id": "rain-cloud",
+   "name": "Rain cloud",
+   "category": "Nature"
+  },
+  {
+   "id": "daisy",
+   "name": "Daisy",
+   "category": "Flowers"
+  },
+  {
+   "id": "tulip",
+   "name": "Tulip",
+   "category": "Flowers"
+  },
+  {
+   "id": "potted-plant",
+   "name": "Potted plant",
+   "category": "Flowers"
+  },
+  {
+   "id": "chai",
+   "name": "Cutting chai",
+   "category": "Food"
+  },
+  {
+   "id": "mango",
+   "name": "Mango",
+   "category": "Food"
+  },
+  {
+   "id": "toast",
+   "name": "Jam toast",
+   "category": "Food"
+  },
+  {
+   "id": "cake",
+   "name": "Birthday cake",
+   "category": "Celebrations"
+  },
+  {
+   "id": "balloon",
+   "name": "Balloons",
+   "category": "Celebrations"
+  },
+  {
+   "id": "gift",
+   "name": "Present",
+   "category": "Celebrations"
+  },
+  {
+   "id": "key",
+   "name": "Old key",
+   "category": "Everyday objects"
+  },
+  {
+   "id": "candle",
+   "name": "Candle",
+   "category": "Everyday objects"
+  },
+  {
+   "id": "pencil",
+   "name": "Pencil",
+   "category": "Study and work"
+  },
+  {
+   "id": "books",
+   "name": "Book stack",
+   "category": "Study and work"
+  },
+  {
+   "id": "lightbulb",
+   "name": "Bright idea",
+   "category": "Study and work"
+  },
+  {
+   "id": "suitcase",
+   "name": "Suitcase",
+   "category": "Travel"
+  },
+  {
+   "id": "paper-plane",
+   "name": "Paper plane",
+   "category": "Travel"
+  },
+  {
+   "id": "polaroid",
+   "name": "Instant photo",
+   "category": "Memories"
+  },
+  {
+   "id": "camera",
+   "name": "Camera",
+   "category": "Memories"
+  },
+  {
+   "id": "star",
+   "name": "Star",
+   "category": "Decorative"
+  },
+  {
+   "id": "heart",
+   "name": "Paper heart",
+   "category": "Decorative"
+  }
+ ],
+ "trim": [
+  {
+   "id": "washi-stripe",
+   "name": "Striped washi tape",
+   "category": "Trimmings"
+  },
+  {
+   "id": "washi-floral",
+   "name": "Meadow washi tape",
+   "category": "Trimmings"
+  },
+  {
+   "id": "washi-grid",
+   "name": "Grid washi tape",
+   "category": "Trimmings"
+  },
+  {
+   "id": "washi-night",
+   "name": "Starry washi tape",
+   "category": "Trimmings"
+  },
+  {
+   "id": "bow",
+   "name": "Velvet bow",
+   "category": "Trimmings"
+  },
+  {
+   "id": "paper-clip",
+   "name": "Paper clip",
+   "category": "Trimmings"
+  },
+  {
+   "id": "torn-note",
+   "name": "Torn note",
+   "category": "Trimmings"
+  },
+  {
+   "id": "label",
+   "name": "Old label",
+   "category": "Trimmings"
+  },
+  {
+   "id": "wax-seal",
+   "name": "Wax seal",
+   "category": "Trimmings"
+  },
+  {
+   "id": "ribbon-banner",
+   "name": "Ribbon banner",
+   "category": "Trimmings"
+  },
+  {
+   "id": "botanical-stamp",
+   "name": "Fern stamp",
+   "category": "Trimmings"
+  },
+  {
+   "id": "pressed-leaf",
+   "name": "Pressed leaf",
+   "category": "Trimmings"
+  }
+ ],
+ "packs": [
+  {
+   "id": "monsoon",
+   "title": "Monsoon Days",
+   "description": "Puddles, paper boats and something hot to eat while it pours.",
+   "category": "Nature",
+   "stickers": [
+    {
+     "id": "umbrella",
+     "name": "Umbrella",
+     "category": "Everyday objects"
+    },
+    {
+     "id": "gumboots",
+     "name": "Gumboots",
+     "category": "Everyday objects"
+    },
+    {
+     "id": "paper-boat",
+     "name": "Paper boat",
+     "category": "Travel"
+    },
+    {
+     "id": "frog",
+     "name": "Rain frog",
+     "category": "Nature"
+    },
+    {
+     "id": "snail",
+     "name": "Snail",
+     "category": "Nature"
+    },
+    {
+     "id": "lotus",
+     "name": "Lotus",
+     "category": "Flowers"
+    },
+    {
+     "id": "raindrops",
+     "name": "Three drops",
+     "category": "Decorative"
+    },
+    {
+     "id": "roasted-corn",
+     "name": "Roasted corn",
+     "category": "Food"
+    },
+    {
+     "id": "feather",
+     "name": "Peacock feather",
+     "category": "Nature"
+    },
+    {
+     "id": "auto-rickshaw",
+     "name": "Auto rickshaw",
+     "category": "Travel"
+    },
+    {
+     "id": "hot-soup",
+     "name": "Hot soup",
+     "category": "Food"
+    },
+    {
+     "id": "rainbow",
+     "name": "Rainbow",
+     "category": "Nature"
+    }
+   ]
+  },
+  {
+   "id": "night-sky",
+   "title": "Night Sky",
+   "description": "Telescopes, tents and late conversations under the stars.",
+   "category": "Travel",
+   "stickers": [
+    {
+     "id": "planet",
+     "name": "Ringed planet",
+     "category": "Nature"
+    },
+    {
+     "id": "rocket",
+     "name": "Rocket",
+     "category": "Travel"
+    },
+    {
+     "id": "telescope",
+     "name": "Telescope",
+     "category": "Study and work"
+    },
+    {
+     "id": "comet",
+     "name": "Comet",
+     "category": "Decorative"
+    },
+    {
+     "id": "owl",
+     "name": "Night owl",
+     "category": "Nature"
+    },
+    {
+     "id": "constellation",
+     "name": "Constellation",
+     "category": "Decorative"
+    },
+    {
+     "id": "moth",
+     "name": "Luna moth",
+     "category": "Nature"
+    },
+    {
+     "id": "city-night",
+     "name": "City at night",
+     "category": "Travel"
+    },
+    {
+     "id": "campfire",
+     "name": "Campfire",
+     "category": "Travel"
+    },
+    {
+     "id": "tent",
+     "name": "Tent",
+     "category": "Travel"
+    },
+    {
+     "id": "ufo",
+     "name": "Visitor",
+     "category": "Travel"
+    },
+    {
+     "id": "firefly-jar",
+     "name": "Firefly jar",
+     "category": "Memories"
+    }
+   ]
+  },
+  {
+   "id": "slow-sunday",
+   "title": "Slow Sunday",
+   "description": "A cat asleep, a record playing and nowhere to be.",
+   "category": "Everyday objects",
+   "stickers": [
+    {
+     "id": "cat-nap",
+     "name": "Cat nap",
+     "category": "Emotions"
+    },
+    {
+     "id": "record",
+     "name": "Record player",
+     "category": "Everyday objects"
+    },
+    {
+     "id": "pancakes",
+     "name": "Pancakes",
+     "category": "Food"
+    },
+    {
+     "id": "slippers",
+     "name": "Slippers",
+     "category": "Everyday objects"
+    },
+    {
+     "id": "yarn",
+     "name": "Ball of yarn",
+     "category": "Everyday objects"
+    },
+    {
+     "id": "newspaper",
+     "name": "Sunday paper",
+     "category": "Study and work"
+    },
+    {
+     "id": "guitar",
+     "name": "Guitar",
+     "category": "Everyday objects"
+    },
+    {
+     "id": "croissant",
+     "name": "Croissant",
+     "category": "Food"
+    },
+    {
+     "id": "armchair",
+     "name": "Armchair",
+     "category": "Everyday objects"
+    },
+    {
+     "id": "watering-can",
+     "name": "Watering can",
+     "category": "Nature"
+    },
+    {
+     "id": "bicycle",
+     "name": "Bicycle",
+     "category": "Travel"
+    },
+    {
+     "id": "teapot",
+     "name": "Teapot",
+     "category": "Food"
+    }
+   ]
+  },
+  {
+   "id": "pressed-garden",
+   "title": "Pressed Garden",
+   "description": "Twelve stems from a summer border, painted the way a botanist would keep them.",
+   "category": "Flowers",
+   "stickers": [
+    {
+     "id": "rose",
+     "name": "Garden rose",
+     "category": "Flowers"
+    },
+    {
+     "id": "anemone",
+     "name": "Anemone",
+     "category": "Flowers"
+    },
+    {
+     "id": "cosmos",
+     "name": "Cosmos",
+     "category": "Flowers"
+    },
+    {
+     "id": "lavender",
+     "name": "Lavender",
+     "category": "Flowers"
+    },
+    {
+     "id": "fern",
+     "name": "Fern frond",
+     "category": "Flowers"
+    },
+    {
+     "id": "poppy",
+     "name": "Field poppy",
+     "category": "Flowers"
+    },
+    {
+     "id": "violet",
+     "name": "Violets",
+     "category": "Flowers"
+    },
+    {
+     "id": "daffodil",
+     "name": "Daffodil",
+     "category": "Flowers"
+    },
+    {
+     "id": "hydrangea",
+     "name": "Hydrangea",
+     "category": "Flowers"
+    },
+    {
+     "id": "delphinium",
+     "name": "Delphinium",
+     "category": "Flowers"
+    },
+    {
+     "id": "eucalyptus",
+     "name": "Eucalyptus",
+     "category": "Flowers"
+    },
+    {
+     "id": "mum",
+     "name": "Chrysanthemum",
+     "category": "Flowers"
+    }
+   ]
+  },
+  {
+   "id": "par-avion",
+   "title": "Par Avion",
+   "description": "Stamps, steamers and letters carried home by swallows.",
+   "category": "Travel",
+   "stickers": [
+    {
+     "id": "airmail",
+     "name": "Airmail letter",
+     "category": "Travel"
+    },
+    {
+     "id": "stamp-swallow",
+     "name": "Swallow stamp",
+     "category": "Memories"
+    },
+    {
+     "id": "compass",
+     "name": "Brass compass",
+     "category": "Travel"
+    },
+    {
+     "id": "globe",
+     "name": "Old globe",
+     "category": "Study and work"
+    },
+    {
+     "id": "hot-air-balloon",
+     "name": "Hot-air balloon",
+     "category": "Travel"
+    },
+    {
+     "id": "steamer",
+     "name": "Ocean steamer",
+     "category": "Travel"
+    },
+    {
+     "id": "swallow",
+     "name": "Letter swallow",
+     "category": "Nature"
+    },
+    {
+     "id": "ticket",
+     "name": "Train ticket",
+     "category": "Memories"
+    },
+    {
+     "id": "old-map",
+     "name": "Folded map",
+     "category": "Travel"
+    },
+    {
+     "id": "quill",
+     "name": "Quill and ink",
+     "category": "Study and work"
+    },
+    {
+     "id": "postmark",
+     "name": "Postmark",
+     "category": "Decorative"
+    },
+    {
+     "id": "butterfly",
+     "name": "Painted lady",
+     "category": "Nature"
+    }
+   ]
+  }
+ ]
+}
