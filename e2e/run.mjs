@@ -26,6 +26,9 @@ const go = (path) => page.goto(URL + path);
 const see = (text) => page.getByText(text).first().waitFor();
 const expect = (ok, what) => { if (!ok) throw new Error(what); };
 const drag = async (from, to, steps = 8) => { await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(...to, { steps }); await page.mouse.up(); };
+// Dates follow the day the checks run, in the browser's time zone, so the calendar checks never go stale.
+const isoIn = (days) => { const d = new Date(Date.now() + days * 86_400_000); return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d); };
+const longIn = (days) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(Date.now() + days * 86_400_000));
 const picture = { name: 'beach.png', mimeType: 'image/png', buffer: readFileSync('public/icon-512.png') };
 
 await step('sign in', async () => { await signIn(page, email); await verifyPhone(page); await onboard(page); await page.getByRole('heading', { name: /Mira/ }).waitFor(); });
@@ -99,11 +102,11 @@ await step('events', async () => {
   await sheet().getByRole('button', { name: /cake/i }).first().click(); await page.waitForTimeout(300);
   await shot(page, '20-event-sheet');
   await btn('Add event', sheet()).click();
-  await page.getByRole('gridcell', { name: /22 December 2026. 1 event,/ }).waitFor();
+  await page.getByRole('gridcell', { name: new RegExp(`${longIn(7)}. 1 event,`) }).waitFor();
   await page.waitForTimeout(400); await shot(page, '21-calendar');
 });
 await step('edit one of a series', async () => {
-  await go('/calendar?date=2026-12-22');
+  await go(`/calendar?date=${isoIn(7)}`);
   await page.getByRole('complementary').getByText('Pottery class').click();
   await btn('Edit').click();
   await sheet().getByLabel('Event name').fill('Pottery show');
@@ -115,7 +118,7 @@ await step('edit one of a series', async () => {
   await go('/calendar?view=week'); await page.waitForTimeout(600); await shot(page, '25-week');
 });
 await step('link a page to an event', async () => {
-  await go('/calendar?date=2026-12-15');
+  await go(`/calendar?date=${isoIn(0)}`);
   await page.getByRole('complementary').getByText('Pottery class').click();
   await page.getByText('Write about it').click();
   await page.waitForURL(/edit/); await see('Pottery class');
@@ -217,6 +220,54 @@ await step('my space', async () => {
   await go('/calendar'); await page.waitForTimeout(600); await shot(page, '62-calendar-dark');
   await go('/space/appearance'); await page.getByRole('radio', { name: 'Marigold' }).click(); await page.waitForTimeout(500);
 });
+await step('writing prompts and word count', async () => {
+  await go('/diary/new');
+  const card = page.getByTestId('prompt-card'); await card.waitFor();
+  const first = await card.innerText();
+  await btn('Another question', card).click();
+  expect((await card.innerText()) !== first, 'another question did not change the question');
+  const question = (await card.locator('p').nth(1).innerText()).trim();
+  await btn('Write about this', card).click();
+  await page.locator('.ink blockquote').getByText(question).waitFor();
+  await page.keyboard.type('It was the quiet walk home.');
+  await page.getByTestId('word-count').waitFor();
+  expect(/\d+ words/.test(await page.getByTestId('word-count').innerText()), 'no word count');
+  expect(!(await card.isVisible()), 'the prompt stayed after writing');
+  await page.waitForTimeout(400); await shot(page, '80-prompt-written');
+  await btn('Done').click(); await see('It was the quiet walk home.');
+  await go('/diary/new?prompt=0'); await page.locator('.ink blockquote').waitFor();
+  await page.getByLabel('Title').fill('A start'); await page.locator('.ink').click(); await page.keyboard.press('End'); await page.keyboard.type('A start.'); await btn('Done').click(); await see('A start.');
+});
+await step('print a page', async () => {
+  await go('/diary'); await page.getByText('Pottery class').first().click(); await page.waitForTimeout(900);
+  await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+  await page.waitForTimeout(1200);
+  await page.locator('.bk-slot:not([data-off])', { hasText: 'Made a wonky bowl' }).getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Print or save as PDF' }).click();
+  await page.getByTestId('print-sheet').waitFor({ state: 'attached' });
+  await page.waitForFunction(() => window.__printed === 1);
+  const text = await page.getByTestId('print-sheet').evaluate((el) => el.textContent);
+  expect(text.includes('Pottery class') && text.includes('wonky bowl'), 'the printed sheet is missing the page');
+  await page.pdf({ path: `${OUT}/81-print.pdf`, format: 'A4' }); // What the browser's print window sends to paper or PDF.
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.getByTestId('print-sheet').waitFor({ state: 'detached' });
+});
+await step('lock with a PIN', async () => {
+  await go('/space/privacy');
+  await btn('Set a PIN').click();
+  await sheet().getByLabel('New PIN', { exact: true }).fill('2468'); await sheet().getByLabel('New PIN again').fill('1357');
+  await btn('Save PIN', sheet()).click(); await sheet().getByText('The two PINs are different').waitFor();
+  await sheet().getByLabel('New PIN again').fill('2468'); await btn('Save PIN', sheet()).click();
+  await btn('Lock now').click();
+  await page.getByText('Enter your PIN').waitFor(); await shot(page, '82-locked');
+  expect(!(await page.getByText('The long way home').count()), 'a page shows behind the lock');
+  await page.getByLabel('PIN').fill('1111'); await btn('Unlock').click(); await page.getByText('That PIN is not right').waitFor();
+  await page.getByLabel('PIN').fill('2468'); await btn('Unlock').click(); await page.getByRole('heading', { name: 'Privacy and security' }).waitFor();
+  await page.reload(); await page.getByText('Enter your PIN').waitFor();
+  await page.getByLabel('PIN').fill('2468'); await btn('Unlock').click();
+  await btn('Turn off').click(); await sheet().getByLabel('Current PIN').fill('2468'); await btn('Turn off the lock', sheet()).click();
+  await btn('Set a PIN').waitFor();
+});
 if (!demo) await step('second device', async () => {
   await go('/'); await page.getByText('Saved on this PC').first().waitFor({ timeout: 20000 });
   const two = await open(browser, PHONE);
@@ -230,7 +281,7 @@ if (!demo) await step('second device', async () => {
       const over = await two.page.evaluate(() => document.documentElement.scrollWidth) - PHONE.viewport.width;
       if (over > 0) { failed++; console.log(`      ${r} is ${over}px too wide on a phone`); }
     }
-    await two.page.goto(URL + '/diary'); await two.page.getByText('The long way home').first().click(); await two.page.waitForTimeout(800); await shot(two.page, '71-phone-entry');
+    await two.page.goto(URL + '/diary?view=timeline'); await two.page.getByText('The long way home').first().click(); await two.page.waitForTimeout(800); await shot(two.page, '71-phone-entry');
     await two.page.getByRole('link', { name: 'Edit' }).click(); await two.page.waitForTimeout(900); await shot(two.page, '72-phone-editor');
     await two.page.goto(URL + '/create'); await two.page.getByText('Goa trip').first().click(); await two.page.waitForTimeout(900); await shot(two.page, '73-phone-board');
     await two.page.goto(URL + '/create'); await two.page.getByText('A calmer year').first().click(); await two.page.waitForTimeout(900); await shot(two.page, '74-phone-mindmap');

@@ -5,7 +5,7 @@ import { Placeholder } from '@tiptap/extensions';
 import { EditorContent, useEditor, useEditorState, type Editor as Tiptap } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { AlignCenter, AlignLeft, Bold, CalendarHeart, Check, ChevronLeft, Highlighter, ImagePlus, Italic, List, ListOrdered, Mic, Music, Palette, Quote, Redo2, Star, Sticker as StickerIcon, StickyNote, Underline, Undo2 } from 'lucide-react';
+import { AlignCenter, AlignLeft, Bold, CalendarHeart, Check, ChevronLeft, Highlighter, ImagePlus, Italic, List, ListOrdered, Lightbulb, Mic, Music, Palette, Quote, Redo2, Star, Sticker as StickerIcon, StickyNote, Underline, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useMotif } from '@/app/ThemeRoot';
@@ -21,6 +21,9 @@ import { BorderChoice, PaperChoice } from '@/features/space/LookControls';
 import { addDays, daysBetween, fmtDay, fmtTime } from '@/lib/dates';
 import { expandEvents } from '@/lib/recurrence';
 import { ACCEPT, addFiles } from '@/lib/media';
+import { askToKeep } from '@/lib/keep';
+import { promptFor } from '@/lib/prompts';
+import { wordCount } from '@/lib/streak';
 import { ALL_WRITING_FONTS } from '@/lib/theme';
 import { MusicCard, MusicSheet, PhotoGrid, VoiceCard } from './Attachments';
 import { LOOSE } from './book/covers';
@@ -157,6 +160,7 @@ function EditorInner({ entry }: { entry: Entry }) {
     change({ stickers: [...latest.current.stickers, { key: newId(), stickerId, x: 0.7 - (n % 4) * 0.06, y: y + (n % 3) * 22, size: 0.18, rotation: [-8, 6, -3, 10][n % 4] }] });
   };
   const done = async () => {
+    void askToKeep();
     change({ isDraft: false });
     await flush();
     void go(`/diary/${entry.id}`, { replace: true });
@@ -182,6 +186,8 @@ function EditorInner({ entry }: { entry: Entry }) {
   const hasExtras = pictures.length > 0 || voices.length > 0 || draft.music.length > 0;
   const tray = sheet === 'sticker' && <StickerDock onClose={() => setSheet(null)} onPick={stick} />;
   const book = useAll('books')?.find((b) => b.id === draft.bookId);
+  const words = wordCount(draft.text);
+  const usePrompt = (q: string) => editor?.chain().focus('start').insertContentAt(0, `<blockquote><p>${q.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</p></blockquote><p></p>`).focus('end').run();
 
   return (
     <div className="writing" style={{ '--c': book?.color ?? LOOSE.color } as CSSProperties}>
@@ -189,6 +195,7 @@ function EditorInner({ entry }: { entry: Entry }) {
         <div className="reading-bar">
           <IconButton label="Back to diary" onClick={() => go('/diary')}><ChevronLeft size={22} /></IconButton>
           <p role="status" className="min-w-0 flex-1 truncate text-[0.97rem]">{status === 'saved' ? 'Saved on this device' : status === 'saving' ? 'Saving…' : 'Not saved. Keep this page open.'}</p>
+          {words > 0 && <p className="shrink-0 text-[0.97rem] text-muted tabular-nums max-sm:hidden" data-testid="word-count">{words} {words === 1 ? 'word' : 'words'}</p>}
           <IconButton label={draft.isFavorite ? 'Remove from favourites' : 'Add to favourites'} aria-pressed={draft.isFavorite} onClick={() => change({ isFavorite: !draft.isFavorite })}><Star size={20} className={draft.isFavorite ? 'fill-accent text-accent' : ''} /></IconButton>
           <Button className="btn-sm" onClick={() => void done()}><Check size={18} />Done</Button>
         </div>
@@ -208,7 +215,7 @@ function EditorInner({ entry }: { entry: Entry }) {
       <div className={cx('writing-book', spread && 'two')} style={{ width: spread ? geo.w * 2 : geo.w }}>
         {spread && (
           <div className="pg left-leaf" data-side="left">
-            <div className="sticky top-[126px]"><Details entryId={entry.id} draft={draft} change={change} tall={window.innerHeight - 190} /></div>
+            <div className="sticky top-[126px]"><Details entryId={entry.id} draft={draft} change={change} onPrompt={usePrompt} tall={window.innerHeight - 190} /></div>
             {tray && <div className="dock-page">{tray}</div>}
           </div>
         )}
@@ -245,7 +252,7 @@ function EditorInner({ entry }: { entry: Entry }) {
           <StickerLayer stickers={draft.stickers} onChange={(stickers) => change({ stickers })} />
         </div>
       </div>
-      {!spread && <div className="writing-book" style={{ width: geo.w }}><div className="pg right-leaf" data-side="right"><Details entryId={entry.id} draft={draft} change={change} /></div></div>}
+      {!spread && <div className="writing-book" style={{ width: geo.w }}><div className="pg right-leaf" data-side="right"><Details entryId={entry.id} draft={draft} change={change} onPrompt={usePrompt} /></div></div>}
       {!spread && tray && <div className="dock-sheet">{tray}</div>}
 
       {sheet === 'voice' && <VoiceRecorder owner={{ type: 'entry', id: entry.id, date: draft.date }} onClose={() => setSheet(null)} />}
@@ -262,7 +269,9 @@ function EditorInner({ entry }: { entry: Entry }) {
   );
 }
 
-function Details({ entryId, draft, change, tall }: { entryId: string; draft: Content; change: (c: Partial<Content>) => void; tall?: number }) {
+function Details({ entryId, draft, change, onPrompt, tall }: { entryId: string; draft: Content; change: (c: Partial<Content>) => void; onPrompt: (q: string) => void; tall?: number }) {
+  const [skip, setSkip] = useState(0);
+  const question = promptFor(draft.date, skip);
   const books = useAll('books') ?? [];
   const entries = useAll('entries') ?? [];
   const motif = useMotif();
@@ -275,6 +284,16 @@ function Details({ entryId, draft, change, tall }: { entryId: string; draft: Con
     <aside className="relative px-7 py-7 sm:px-11" aria-label="About this page" style={{ minHeight: tall }}>
       <h2 className="rubric mb-5">About this page</h2>
       <div className="grid content-start gap-6">
+        {!draft.text.trim() && (
+          <div className="slip !py-4" data-testid="prompt-card">
+            <p className="flex items-center gap-2 font-heading text-[1.1rem] text-primary-ink"><Lightbulb size={18} />Need a place to start?</p>
+            <p className="mt-1 font-diary text-[1.2rem] leading-snug">{question}</p>
+            <div className="mt-2 -ml-3 flex flex-wrap gap-1">
+              <Button small variant="ghost" onClick={() => onPrompt(question)}>Write about this</Button>
+              <Button small variant="ghost" className="text-muted" onClick={() => setSkip(skip + 1)}>Another question</Button>
+            </div>
+          </div>
+        )}
         <div>
           <p className={head}>How was it?</p>
           <MoodPicker value={draft.mood} onChange={(mood) => change({ mood })} size={42} />
