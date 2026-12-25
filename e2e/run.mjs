@@ -268,6 +268,35 @@ await step('lock with a PIN', async () => {
   await btn('Turn off').click(); await sheet().getByLabel('Current PIN').fill('2468'); await btn('Turn off the lock', sheet()).click();
   await btn('Set a PIN').waitFor();
 });
+await step('templates, text export and printing a diary', async () => {
+  await go('/diary/new');
+  await page.getByTestId('templates').getByRole('button', { name: 'Three good things' }).click();
+  await page.locator('.ink h3').getByText('I am grateful for').waitFor();
+  expect(await page.getByLabel('Title').inputValue() === 'Three good things', 'the template did not set the title');
+  await page.keyboard.type('Warm bread');
+  expect(!(await page.getByTestId('templates').count()), 'the templates stayed after choosing one');
+  await page.waitForTimeout(400); await shot(page, '83-template');
+  await btn('Done').click(); await see('Warm bread');
+  await go('/space/storage');
+  const [file] = await Promise.all([page.waitForEvent('download'), btn('Save pages as text').click()]);
+  const text = readFileSync(await file.path(), 'utf8');
+  expect(text.includes('The long way home') && text.includes('Warm bread') && text.includes('Mood: Good'), 'the text file is missing pages');
+  await go('/diary');
+  await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+  await page.getByRole('button', { name: 'Options for My diary' }).click();
+  await page.getByRole('menuitem', { name: 'Print or save as PDF' }).click();
+  await page.waitForFunction(() => window.__printed === 1, null, { timeout: 15000 });
+  const sheetText = await page.getByTestId('print-sheet').evaluate((el) => el.textContent);
+  expect(sheetText.includes('kept by') && sheetText.includes('The long way home') && sheetText.includes('Warm bread'), 'the printed diary is missing pages');
+  await page.pdf({ path: `${OUT}/84-print-diary.pdf`, format: 'A4' });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.getByTestId('print-sheet').waitFor({ state: 'detached' });
+  await go('/space/notifications');
+  await page.getByRole('switch', { name: 'Remind me', exact: true }).click();
+  await page.getByRole('switch', { name: 'Remind me to write' }).click();
+  await page.getByLabel('Writing reminder at').waitFor();
+  await page.getByRole('switch', { name: 'Remind me', exact: true }).click();
+});
 if (!demo) await step('second device', async () => {
   await go('/'); await page.getByText('Saved on this PC').first().waitFor({ timeout: 20000 });
   const two = await open(browser, PHONE);

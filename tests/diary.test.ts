@@ -84,3 +84,43 @@ describe('PIN lock', () => {
     expect(waitAfter(100)).toBe(300);
   });
 });
+
+describe('round two', async () => {
+  const { alertsBetween } = await import('@/lib/reminders');
+  const { defaultSettings } = await import('@/db/defaults');
+  const { toInstant } = await import('@/lib/dates');
+  const { diaryAsText } = await import('@/lib/backup');
+  const { PAGE_TEMPLATES, templateText } = await import('@/lib/pageTemplates');
+  const prefs = { ...defaultSettings('u').notifications, enabled: true, writing: true, writingTime: '21:00' };
+  const at = (d: string, t: string) => Date.parse(toInstant(d, t));
+
+  it('reminds to write only on a day with no page yet', () => {
+    const win = [at('2026-12-25', '20:00'), at('2026-12-25', '22:00')] as const;
+    const a = alertsBetween({ events: [], tasks: [], reminders: [], prefs, written: new Set(['2026-12-24']) }, ...win);
+    expect(a.map((x) => x.key)).toEqual(['writing:2026-12-25']);
+    expect(PROMPTS).toContain(a[0].body);
+    expect(alertsBetween({ events: [], tasks: [], reminders: [], prefs, written: new Set(['2026-12-25']) }, ...win)).toHaveLength(0);
+    expect(alertsBetween({ events: [], tasks: [], reminders: [], prefs: { ...prefs, writing: false }, written: new Set() }, ...win)).toHaveLength(0);
+  });
+  it('does not bring up last night’s writing reminder the next morning', () => {
+    expect(alertsBetween({ events: [], tasks: [], reminders: [], prefs, written: new Set() }, at('2026-12-24', '20:00'), at('2026-12-25', '08:00'))).toHaveLength(0);
+  });
+  it('turns templates into plain text that matches a blank page', () => {
+    for (const t of PAGE_TEMPLATES) {
+      expect(templateText(t)).not.toMatch(/[<>]/);
+      expect(templateText(t).split('\n').length).toBeGreaterThan(1);
+    }
+  });
+  it('writes the diary as readable text, oldest first, without drafts or deleted pages', async () => {
+    const base = { createdAt: 'a', updatedAt: 'a', deletedAt: null, version: 0 };
+    const books = [{ ...base, id: 'b1', name: 'My diary', color: '#000', stickerId: null, order: 0 }];
+    const e = (id: string, date: string, extra = {}) => ({ ...base, id, bookId: 'b1', title: `Page ${id}`, html: '', text: `Text ${id}`, date, mood: 'good', tags: ['walks'], isFavorite: false, isDraft: false, font: null, paper: null, border: null, stickers: [], music: [], ...extra });
+    const txt = await diaryAsText(books, [e('2', '2026-12-20'), e('1', '2026-12-19'), e('3', '2026-12-21', { isDraft: true }), e('4', '2026-12-22', { deletedAt: 'x' }), e('5', '2026-12-23', { bookId: null })], 'Mira').text();
+    expect(txt.indexOf('Page 1')).toBeLessThan(txt.indexOf('Page 2'));
+    expect(txt).toContain('Mood: Good · Tags: #walks');
+    expect(txt).not.toContain('Page 3');
+    expect(txt).not.toContain('Page 4');
+    expect(txt).toContain('# Loose pages');
+    expect(txt).toContain('3 pages');
+  });
+});

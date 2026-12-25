@@ -1,15 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Download, RefreshCw, Upload } from 'lucide-react';
+import { Download, FileText, RefreshCw, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { install, useInstall } from '@/app/install';
 import { toast, toastError } from '@/app/ui';
 import { isDemo, isPractice } from '@/backend';
 import { Button } from '@/components/ui';
 import { db } from '@/db/db';
-import { useOnline } from '@/db/hooks';
+import { useOnline, useProfile } from '@/db/hooks';
+import { all } from '@/db/repo';
 import { resolveConflict, retryFailed, useSync, type Resolution } from '@/db/sync';
 import type { Base, Conflict, SyncTable } from '@/db/types';
-import { download, exportAll, importAll } from '@/lib/backup';
+import { diaryAsText, download, exportAll, importAll } from '@/lib/backup';
 import { lastExported, markExported } from '@/lib/keep';
 import { fmtBytes, fmtDateTime, today } from '@/lib/dates';
 import { Block } from './parts';
@@ -45,6 +46,13 @@ export function Storage() {
       toast(missing ? `Exported, but ${missing} ${missing === 1 ? 'file is' : 'files are'} not on this device and could not be fetched.` : 'Exported. Check your downloads.');
     } catch (e) { toastError(e); } finally { setStep(''); }
   };
+  const { name } = useProfile();
+  const saveText = async () => {
+    try {
+      download(diaryAsText(await all('books'), await all('entries'), name), `dearday-pages-${today()}.txt`);
+      toast('Saved your pages as a text file. Check your downloads.');
+    } catch (e) { toastError(e); }
+  };
   const load = async (f: File | undefined) => {
     if (!f) return;
     setStep('Reading your backup…');
@@ -77,6 +85,10 @@ export function Storage() {
           <Button busy={!!step} onClick={() => void save(true)}><Download size={18} />Export everything</Button>
           <Button variant="line" busy={!!step} onClick={() => void save(false)}>Export without photos</Button>
           <Button variant="line" busy={!!step} onClick={() => file.current?.click()}><Upload size={18} />Import a backup</Button>
+        </div>
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="mb-2">Want to read your pages anywhere? Save them as a plain text file. It opens on any phone or computer, but it cannot be imported back.</p>
+          <Button variant="line" onClick={() => void saveText()}><FileText size={18} />Save pages as text</Button>
         </div>
         {lastExported() && !step && <p className="mt-3 text-sm text-muted">Last exported {fmtDateTime(lastExported()!)}.</p>}
         {step && <p role="status" className="mt-3 text-sm font-semibold">{step}</p>}

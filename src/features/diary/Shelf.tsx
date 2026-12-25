@@ -1,7 +1,8 @@
-import { BookPlus, MoreHorizontal, Pencil, PenLine, Trash2 } from 'lucide-react';
+import { BookPlus, MoreHorizontal, Pencil, PenLine, Printer, Trash2 } from 'lucide-react';
 import { useState, type CSSProperties, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { choose } from '@/app/ui';
+import { PrintPages } from './PrintPage';
 import { Button, cx, Field, IconButton, Input, Menu, MenuItem, Sheet } from '@/components/ui';
 import { create, patch, remove } from '@/db/repo';
 import type { Book, Entry } from '@/db/types';
@@ -25,6 +26,7 @@ export function useOpenBook() {
 
 export function Shelf({ books, entries }: { books: Book[]; entries: Entry[] }) {
   const [edit, setEdit] = useState<Book | 'new' | null>(null);
+  const [printing, setPrinting] = useState<{ title: string; list: Entry[] } | null>(null);
   const open = useOpenBook();
   const loose = entries.filter((e) => !e.bookId || !books.some((b) => b.id === e.bookId));
   const drop = async (b: Book) => {
@@ -47,11 +49,12 @@ export function Shelf({ books, entries }: { books: Book[]; entries: Entry[] }) {
       <div className="flex items-start justify-between gap-1 px-2 pt-2 pb-1 pl-4">
         <p className="min-w-0 text-[0.97rem] leading-snug">{about(list)}</p>
         {options && (
-          <Menu trigger={(p) => <IconButton small label={`Options for ${b.name}`} className="-mt-1 -mr-1 shrink-0" {...p}><MoreHorizontal size={18} /></IconButton>}>
+          <Menu up trigger={(p) => <IconButton small label={`Options for ${b.name}`} className="-mt-1 -mr-1 shrink-0" {...p}><MoreHorizontal size={18} /></IconButton>}>
             {(close) => (
               <>
                 <Link role="menuitem" className="menu-item" to={`/diary/new?book=${id}`}><PenLine size={17} />Write in it</Link>
                 <MenuItem icon={<Pencil size={17} />} onClick={() => { close(); setEdit(options); }}>Change its cover</MenuItem>
+                {list.length > 0 && <MenuItem icon={<Printer size={17} />} onClick={() => { close(); setPrinting({ title: b.name, list: list.filter((e) => !e.isDraft) }); }}>Print or save as PDF</MenuItem>}
                 <MenuItem danger icon={<Trash2 size={17} />} onClick={() => { close(); void drop(options); }}>Remove diary</MenuItem>
               </>
             )}
@@ -74,6 +77,7 @@ export function Shelf({ books, entries }: { books: Book[]; entries: Entry[] }) {
           </li>
         </ul>
       </div>
+      {printing && <PrintPages entries={printing.list} title={printing.title} onDone={() => setPrinting(null)} />}
       {edit && <BookSheet book={edit === 'new' ? null : edit} order={books.length} onClose={() => setEdit(null)} />}
     </>
   );

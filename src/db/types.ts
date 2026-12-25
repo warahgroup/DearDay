@@ -35,6 +35,9 @@ export interface NotificationPrefs {
   birthdays: boolean;
   routines: boolean;
   routineTime: string;
+  /** A nudge to write when today's page is still empty. Optional so older saved settings still load. */
+  writing?: boolean;
+  writingTime?: string;
 }
 
 export interface Settings extends Base {

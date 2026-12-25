@@ -1,4 +1,8 @@
+import { PAGE_TEMPLATES, templateText } from '@/lib/pageTemplates';
 import { PROMPTS } from '@/lib/prompts';
+
+const STARTERS = new Set([...PROMPTS, ...PAGE_TEMPLATES.map(templateText)]);
+const TITLES = new Set(PAGE_TEMPLATES.map((t) => t.title).filter(Boolean));
 import { db } from '@/db/db';
 import { one, patch, remove } from '@/db/repo';
 import type { Entry } from '@/db/types';
@@ -25,7 +29,7 @@ export async function recoverWords() {
 /** A page opened and left completely empty is not worth keeping. */
 export async function discardIfBlank(id: string) {
   const e = await one('entries', id).catch(() => null);
-  if (!e || !e.isDraft || e.title.trim() || (e.text.trim() && !PROMPTS.includes(e.text.trim())) || e.stickers.length || e.music.length || e.mood || e.tags.length) return;
+  if (!e || !e.isDraft || (e.title.trim() && !TITLES.has(e.title.trim())) || (e.text.trim() && !STARTERS.has(e.text.trim().replace(/\n+/g, '\n'))) || e.stickers.length || e.music.length || e.mood || e.tags.length) return;
   if (await db().media.where('ownerId').equals(id).filter((m) => !m.deletedAt).count()) return;
   await remove('entries', id);
 }

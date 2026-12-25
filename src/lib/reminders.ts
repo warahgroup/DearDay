@@ -1,16 +1,17 @@
 import type { CalEvent, NotificationPrefs, Reminder, Task } from '@/db/types';
 import { isCelebration } from './assistant';
+import { promptFor } from './prompts';
 import { addDays, fmtDay, fmtTime, localDateOf, localTime, toInstant } from './dates';
 import { expandEvents, occurrenceDates, taskDoneOn, taskIsOn } from './recurrence';
 
-export interface Alert { key: string; at: number; title: string; body: string; url: string; source: { type: 'event' | 'task' | 'reminder' | 'routine'; id: string } }
+export interface Alert { key: string; at: number; title: string; body: string; url: string; source: { type: 'event' | 'task' | 'reminder' | 'routine' | 'writing'; id: string } }
 
-interface Input { events: CalEvent[]; tasks: Task[]; reminders: Reminder[]; prefs: NotificationPrefs }
+interface Input { events: CalEvent[]; tasks: Task[]; reminders: Reminder[]; prefs: NotificationPrefs; /** Dates that already have a written page. */ written?: Set<string> }
 /** When something has a date but no time, its reminder comes at nine in the morning. */
 const MORNING = '09:00';
 
 /** Every reminder that falls between two moments, including ones from repeating items. */
-export function alertsBetween({ events, tasks, reminders, prefs }: Input, from: number, to: number): Alert[] {
+export function alertsBetween({ events, tasks, reminders, prefs, written }: Input, from: number, to: number): Alert[] {
   const out: Alert[] = [];
   const first = localDateOf(new Date(from).toISOString());
   const last = localDateOf(new Date(to).toISOString());
@@ -32,6 +33,11 @@ export function alertsBetween({ events, tasks, reminders, prefs }: Input, from: 
       const left = tasks.filter((t) => t.repeat && !t.deletedAt && taskIsOn(t, d) && !taskDoneOn(t, d));
       if (left.length) add({ key: `routine:${d}`, at: Date.parse(toInstant(d, prefs.routineTime)), title: 'Daily checklist', body: `${left.length} still to do: ${left.slice(0, 3).map((t) => t.title).join(', ')}`, url: '/plan', source: { type: 'routine', id: d } }, left[0].createdAt);
     }
+  }
+  // Only today's nudge: a missed one from last night would be no use in the morning.
+  if (prefs.writing && written && !written.has(last)) {
+    const at = Date.parse(toInstant(last, prefs.writingTime ?? '21:00'));
+    add({ key: `writing:${last}`, at, title: 'Time for today’s page', body: promptFor(last), url: '/diary/new?prompt=0', source: { type: 'writing', id: last } }, new Date(0).toISOString());
   }
   if (prefs.reminders)
     for (const r of reminders) {

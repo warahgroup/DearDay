@@ -1,7 +1,9 @@
 import { db, userId } from '@/db/db';
 import { loadBlob } from '@/db/hooks';
 import { save } from '@/db/repo';
-import { SYNC_TABLES, type Base, type SyncTable } from '@/db/types';
+import { moodName } from '@/db/defaults';
+import { SYNC_TABLES, type Base, type Book, type Entry, type SyncTable } from '@/db/types';
+import { fmtLong } from './dates';
 
 const toBase64 = (b: Blob) => new Promise<string>((done, fail) => {
   const r = new FileReader();
@@ -72,4 +74,25 @@ export function download(blob: Blob, name: string) {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/**
+ * Every written page as plain text that any phone or computer can open, grouped by diary, oldest first.
+ * It is for reading and keeping; importing needs the full backup file.
+ */
+export function diaryAsText(books: Book[], entries: Entry[], owner: string) {
+  const pages = entries.filter((e) => !e.deletedAt && !e.isDraft).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
+  const groups = [...books.filter((b) => !b.deletedAt).sort((a, b) => a.order - b.order).map((b) => ({ name: b.name, list: pages.filter((e) => e.bookId === b.id) })),
+    { name: 'Loose pages', list: pages.filter((e) => !books.some((b) => b.id === e.bookId && !b.deletedAt)) }].filter((g) => g.list.length);
+  const out = [`DearDay diary of ${owner}`, `${pages.length} ${pages.length === 1 ? 'page' : 'pages'}`, ''];
+  for (const g of groups) {
+    out.push('', `# ${g.name}`, '');
+    for (const e of g.list) {
+      out.push(`## ${fmtLong(e.date)}${e.title ? ` · ${e.title}` : ''}`);
+      const about = [e.mood && `Mood: ${moodName(e.mood)}`, e.tags.length && `Tags: ${e.tags.map((t) => `#${t}`).join(' ')}`, e.isFavorite && 'Favourite'].filter(Boolean).join(' · ');
+      if (about) out.push(about);
+      out.push('', e.text.trim(), '');
+    }
+  }
+  return new Blob([out.join('\n').replace(/\n{3,}/g, '\n\n') + '\n'], { type: 'text/plain;charset=utf-8' });
 }
