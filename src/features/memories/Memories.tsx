@@ -9,7 +9,8 @@ import { Lightbox, Thumb, VoiceCard } from '@/features/diary/Attachments';
 import { MoodIcon } from '@/features/diary/Mood';
 import { Sticker } from '@/features/stickers/library';
 import { art } from '@/lib/artwork';
-import { addDays, addMonths, fmtDate, fmtLong, fmtMonth, fmtMonthShort, fmtWeekdayShort, monthGrid, startOfMonth, today } from '@/lib/dates';
+import { addDays, addMonths, daysBetween, fmtDate, fmtLong, fmtMonth, fmtMonthShort, fmtWeekdayShort, monthGrid, startOfMonth, today } from '@/lib/dates';
+import { writingHabit } from '@/lib/streak';
 import { CollectionSheet } from './AddToCollection';
 import { MemorySheet } from './MemorySheet';
 import { MomentCard } from './MomentCard';
@@ -67,7 +68,7 @@ function Timeline({ src, onAdd }: { src: Source; onAdd: () => void }) {
           <ol className="stitched grid grid-cols-1 gap-6">
             {shown.map((m, i) => (
               <li key={m.key} className="relative">
-                {(i === 0 || shown[i - 1].date !== m.date) && <><span aria-hidden className="knot" /><h3 className="mb-2.5 text-[1.3rem] text-accent-ink italic">{fmtDate(m.date)}</h3></>}
+                {(i === 0 || shown[i - 1].date !== m.date) && <><span aria-hidden className="knot" /><h2 className="mb-2.5 text-[1.3rem] text-accent-ink italic">{fmtDate(m.date)}</h2></>}
                 <MomentCard moment={m} />
               </li>
             ))}
@@ -83,12 +84,17 @@ function Timeline({ src, onAdd }: { src: Source; onAdd: () => void }) {
   );
 }
 
+const WEEKDAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+
 function Recap({ src }: { src: Source }) {
   const [by, setBy] = useState<'month' | 'year'>('month');
   const [at, setAt] = useState(startOfMonth(today()));
   const from = by === 'month' ? at : `${at.slice(0, 4)}-01-01`;
   const to = by === 'month' ? addDays(addMonths(at, 1), -1) : `${at.slice(0, 4)}-12-31`;
   const s = useMemo(() => summarise(src, from, to), [src, from, to]);
+  const habit = useMemo(() => writingHabit(src.entries, from, to), [src, from, to]);
+  // A month still going is measured only up to today.
+  const daysSoFar = to > today() ? daysBetween(from, today()) + 1 : Infinity;
   const go = (n: number) => setAt(addMonths(at, by === 'month' ? n : n * 12));
   const photos = src.media.filter((m) => m.kind === 'image' && m.date >= from && m.date <= to).slice(0, 8);
   const [open, setOpen] = useState<number | null>(null);
@@ -107,6 +113,16 @@ function Recap({ src }: { src: Source }) {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
             <ul>{[line(s.pages, 'page written', 'pages written'), line(s.words, 'word', 'words'), line(s.photos, 'photo kept', 'photos kept'), line(s.voice, 'voice note', 'voice notes'), line(s.events, 'event', 'events')]}</ul>
+            {habit.days > 0 && (
+              <div className="mt-9" data-testid="habit">
+                <h3 className="mb-3 text-[1.4rem] text-primary-ink">Your writing habit</h3>
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
+                  <p className="card p-4"><strong className="block font-heading text-[2.2rem] leading-none font-normal text-accent-ink">{habit.days}<span className="text-[1.2rem] text-muted"> / {Math.min(habit.span, daysSoFar)}</span></strong>days you wrote</p>
+                  <p className="card p-4"><strong className="block font-heading text-[2.2rem] leading-none font-normal text-accent-ink">{habit.longest}</strong>{habit.longest === 1 ? 'day' : 'days'} in a row at most</p>
+                  {habit.weekday !== null && <p className="card p-4"><strong className="block font-heading text-[1.7rem] leading-tight font-normal text-accent-ink">{WEEKDAYS[habit.weekday]}</strong>is when you write most</p>}
+                </div>
+              </div>
+            )}
             {s.moods.length > 0 && <><h3 className="mt-9 mb-3 text-[1.4rem] text-primary-ink">How it felt</h3><MoodBars moods={s.moods} /></>}
             {s.tags.length > 0 && <><h3 className="mt-9 mb-2 text-[1.4rem] text-primary-ink">What you wrote about</h3><div className="flex flex-wrap gap-2">{s.tags.map((t) => <Link key={t} to={`/diary?tag=${encodeURIComponent(t)}`} className="chip">#{t}</Link>)}</div></>}
             {s.longest && s.longest.text && <><h3 className="mt-9 mb-2 text-[1.4rem] text-primary-ink">The longest page</h3><Link to={`/diary/${s.longest.id}`} className="block font-diary text-xl text-primary-ink underline underline-offset-4">{s.longest.title || fmtDate(s.longest.date)}</Link></>}

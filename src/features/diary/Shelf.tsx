@@ -43,7 +43,7 @@ export function Shelf({ books, entries }: { books: Book[]; entries: Entry[] }) {
   const bay = (id: string, b: Binding, list: Entry[], options?: Book) => (
     <li key={id} className="shelf-bay-wrap">
       <div className="shelf-bay">
-        <button type="button" className="shelf-book" aria-label={`Open ${b.name}`} onClick={open(id)}><StandingBook book={b} pages={list.length} /></button>
+        <button type="button" className="shelf-book" onClick={open(id)}><span className="sr-only">Open </span><StandingBook book={b} pages={list.length} /></button>
         <span className="ledge" aria-hidden />
       </div>
       <div className="flex items-start justify-between gap-1 px-2 pt-2 pb-1 pl-4">

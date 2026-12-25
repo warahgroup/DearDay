@@ -297,6 +297,20 @@ await step('templates, text export and printing a diary', async () => {
   await page.getByLabel('Writing reminder at').waitFor();
   await page.getByRole('switch', { name: 'Remind me', exact: true }).click();
 });
+await step('focus mode, shortcuts and writing habit', async () => {
+  await go('/diary/new');
+  await btn('Focus mode').click();
+  expect(!(await page.getByRole('toolbar', { name: 'Text style' }).count()), 'the toolbar stayed in focus mode');
+  expect(!(await page.getByRole('complementary', { name: 'About this page' }).count()), 'the page details stayed in focus mode');
+  await page.getByLabel('Title').fill('Quiet evening'); await page.getByLabel('Diary page').click(); await page.keyboard.type('Only the page and me.');
+  await page.waitForTimeout(400); await shot(page, '85-focus');
+  await page.keyboard.press('Escape'); await page.getByRole('toolbar', { name: 'Text style' }).waitFor();
+  await page.getByLabel('Diary page').click(); await page.keyboard.press('Control+Enter');
+  await page.waitForURL((u) => !u.pathname.endsWith('/edit')); await see('Only the page and me.');
+  await go('/memories?tab=recap'); await page.getByTestId('habit').waitFor();
+  expect(/days you wrote/.test(await page.getByTestId('habit').innerText()), 'no writing habit');
+  await page.waitForTimeout(300); await shot(page, '86-habit');
+});
 if (!demo) await step('second device', async () => {
   await go('/'); await page.getByText('Saved on this PC').first().waitFor({ timeout: 20000 });
   const two = await open(browser, PHONE);

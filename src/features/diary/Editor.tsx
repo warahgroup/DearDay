@@ -5,7 +5,7 @@ import { Placeholder } from '@tiptap/extensions';
 import { EditorContent, useEditor, useEditorState, type Editor as Tiptap } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { AlignCenter, AlignLeft, Bold, CalendarHeart, Check, ChevronLeft, Highlighter, ImagePlus, Italic, List, ListOrdered, Lightbulb, Mic, Music, Palette, Quote, Redo2, Star, Sticker as StickerIcon, StickyNote, Underline, Undo2 } from 'lucide-react';
+import { AlignCenter, AlignLeft, Bold, CalendarHeart, Check, ChevronLeft, Highlighter, ImagePlus, Italic, List, ListOrdered, Lightbulb, Maximize2, Mic, Minimize2, Music, Palette, Quote, Redo2, Star, Sticker as StickerIcon, StickyNote, Underline, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useMotif } from '@/app/ThemeRoot';
@@ -53,6 +53,9 @@ function EditorInner({ entry }: { entry: Entry }) {
   const [draft, setDraft] = useState<Content>(() => content(entry));
   const [status, setStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const [sheet, setSheet] = useState<'sticker' | 'voice' | 'music' | 'paper' | null>(null);
+  // Focus mode keeps only the page. It is remembered for this visit, so the next page opens the same way.
+  const [focus, setFocusState] = useState(() => sessionStorage.getItem('dearday.focus') === '1');
+  const setFocus = (on: boolean) => { setFocusState(on); if (on) sessionStorage.setItem('dearday.focus', '1'); else sessionStorage.removeItem('dearday.focus'); };
   const latest = useRef(draft);
   const dirty = useRef(false);
   const seen = useRef(entry.updatedAt);
@@ -160,6 +163,15 @@ function EditorInner({ entry }: { entry: Entry }) {
     const n = latest.current.stickers.length;
     change({ stickers: [...latest.current.stickers, { key: newId(), stickerId, x: 0.7 - (n % 4) * 0.06, y: y + (n % 3) * 22, size: 0.18, rotation: [-8, 6, -3, 10][n % 4] }] });
   };
+  const doneRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doneRef.current(); }
+      if (e.key === 'Escape' && !document.querySelector('[role="dialog"]')) setFocusState((on) => { if (on) sessionStorage.removeItem('dearday.focus'); return false; });
+    };
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  }, []);
   const done = async () => {
     void askToKeep();
     change({ isDraft: false });
@@ -167,9 +179,10 @@ function EditorInner({ entry }: { entry: Entry }) {
     void go(`/diary/${entry.id}`, { replace: true });
   };
 
+  doneRef.current = () => void done();
   const font = draft.font ?? settings.fonts.diary;
   const flow = useRef<HTMLDivElement>(null);
-  const spread = width >= 1150;
+  const spread = width >= 1150 && !focus;
   const geo = useMemo(() => measure({ clientWidth: spread ? width : Math.min(width, 890), clientHeight: window.innerHeight - 114 }).geo, [width, spread]);
   const room = geo.lines * RULE;
   const [tall, setTall] = useState(room);
@@ -200,15 +213,17 @@ function EditorInner({ entry }: { entry: Entry }) {
 
   return (
     <div className="writing" style={{ '--c': book?.color ?? LOOSE.color } as CSSProperties}>
+      <h1 className="sr-only">{draft.title ? `Writing: ${draft.title}` : 'Writing a new page'}</h1>
       <div className="writing-top">
         <div className="reading-bar">
           <IconButton label="Back to diary" onClick={() => go('/diary')}><ChevronLeft size={22} /></IconButton>
           <p role="status" className="min-w-0 flex-1 truncate text-[0.97rem]">{status === 'saved' ? 'Saved on this device' : status === 'saving' ? 'Saving…' : 'Not saved. Keep this page open.'}</p>
           {words > 0 && <p className="shrink-0 text-[0.97rem] text-muted tabular-nums max-sm:hidden" data-testid="word-count">{words} {words === 1 ? 'word' : 'words'}</p>}
+          <IconButton label={focus ? 'Leave focus mode (Esc)' : 'Focus mode'} aria-pressed={focus} onClick={() => setFocus(!focus)}>{focus ? <Minimize2 size={19} /> : <Maximize2 size={19} />}</IconButton>
           <IconButton label={draft.isFavorite ? 'Remove from favourites' : 'Add to favourites'} aria-pressed={draft.isFavorite} onClick={() => change({ isFavorite: !draft.isFavorite })}><Star size={20} className={draft.isFavorite ? 'fill-accent text-accent' : ''} /></IconButton>
-          <Button className="btn-sm" onClick={() => void done()}><Check size={18} />Done</Button>
+          <Button className="btn-sm" title="Done (Ctrl+Enter)" onClick={() => void done()}><Check size={18} />Done</Button>
         </div>
-        <Toolbar
+        {!focus && <Toolbar
           editor={editor} font={font} onFont={(f) => change({ font: f })}
           tools={[
             { label: 'Stickers', icon: <StickerIcon size={18} />, run: () => setSheet(sheet === 'sticker' ? null : 'sticker'), on: sheet === 'sticker' },
@@ -217,7 +232,7 @@ function EditorInner({ entry }: { entry: Entry }) {
             { label: 'Music', icon: <Music size={18} />, run: () => setSheet('music') },
             { label: 'Paper', icon: <StickyNote size={18} />, run: () => setSheet('paper') },
           ]}
-        />
+        />}
         <input ref={fileInput} type="file" multiple hidden accept={ACCEPT} onChange={(e) => { void attach(e.target.files).then(() => { e.target.value = ''; }); }} />
       </div>
 
@@ -261,7 +276,7 @@ function EditorInner({ entry }: { entry: Entry }) {
           <StickerLayer stickers={draft.stickers} onChange={(stickers) => change({ stickers })} />
         </div>
       </div>
-      {!spread && <div className="writing-book" style={{ width: geo.w }}><div className="pg right-leaf" data-side="right"><Details entryId={entry.id} draft={draft} change={change} onPrompt={usePrompt} onTemplate={useTemplate} /></div></div>}
+      {!spread && !focus && <div className="writing-book" style={{ width: geo.w }}><div className="pg right-leaf" data-side="right"><Details entryId={entry.id} draft={draft} change={change} onPrompt={usePrompt} onTemplate={useTemplate} /></div></div>}
       {!spread && tray && <div className="dock-sheet">{tray}</div>}
 
       {sheet === 'voice' && <VoiceRecorder owner={{ type: 'entry', id: entry.id, date: draft.date }} onClose={() => setSheet(null)} />}

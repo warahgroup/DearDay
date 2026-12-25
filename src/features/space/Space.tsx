@@ -39,7 +39,7 @@ export function Space() {
         <header className="bookplate mb-6">
           <p className="aside text-lg">This diary belongs to</p>
           <div className="wreathed"><img src={motif.wreath} alt="" /><Avatar size={84} /></div>
-          <h1 className="max-w-full truncate text-[2.1rem] leading-tight text-primary-ink">{name}</h1>
+          {open ? <p className="max-w-full truncate font-heading text-[2.1rem] leading-tight text-primary-ink">{name}</p> : <h1 className="max-w-full truncate text-[2.1rem] leading-tight text-primary-ink">{name}</h1>}
           <p className="max-w-full truncate text-muted">{account?.email}</p>
           <p className="aside mt-2">{pages} {pages === 1 ? 'page' : 'pages'} in {books} {books === 1 ? 'diary' : 'diaries'}</p>
         </header>
@@ -55,7 +55,7 @@ export function Space() {
         </nav>
       </div>
       <section className={cx('min-w-0', !open && 'max-lg:hidden')}>
-        <header className="mb-8 flex items-center gap-2"><Link to="/space" className="icon-btn -ml-2 lg:hidden" aria-label="Back to My Space"><ArrowLeft size={20} /></Link><div><h2 className="text-[2.35rem] leading-tight text-primary-ink lg:text-[3.1rem]">{shown.name}</h2><p className="aside text-lg">{shown.hint}</p></div></header>
+        <header className="mb-8 flex items-center gap-2"><Link to="/space" className="icon-btn -ml-2 lg:hidden" aria-label="Back to My Space"><ArrowLeft size={20} /></Link><div>{open && <h1 className="sr-only">My Space</h1>}<h2 className="text-[2.35rem] leading-tight text-primary-ink lg:text-[3.1rem]">{shown.name}</h2><p className="aside text-lg">{shown.hint}</p></div></header>
         <shown.body />
       </section>
     </div>
