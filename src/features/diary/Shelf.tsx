@@ -49,7 +49,7 @@ export function Shelf({ books, entries }: { books: Book[]; entries: Entry[] }) {
       <div className="flex items-start justify-between gap-1 px-2 pt-2 pb-1 pl-4">
         <p className="min-w-0 text-[0.97rem] leading-snug">{about(list)}</p>
         {options && (
-          <Menu trigger={(p) => <IconButton small label={`Options for ${b.name}`} className="-mt-1 -mr-1 shrink-0" {...p}><MoreHorizontal size={18} /></IconButton>}>
+          <Menu up trigger={(p) => <IconButton small label={`Options for ${b.name}`} className="-mt-1 -mr-1 shrink-0" {...p}><MoreHorizontal size={18} /></IconButton>}>
             {(close) => (
               <>
                 <Link role="menuitem" className="menu-item" to={`/diary/new?book=${id}`}><PenLine size={17} />Write in it</Link>
