@@ -4,7 +4,6 @@ import { Button, ConfirmHost, Empty, Skeletons, Toasts } from '@/components/ui';
 import { defaultSettings } from '@/db/defaults';
 import { useSettings, useSettingsReady } from '@/db/hooks';
 import { Onboarding } from '@/features/auth/Onboarding';
-import { PhoneStep } from '@/features/auth/PhoneStep';
 import { Welcome } from '@/features/auth/Welcome';
 import { Home } from '@/features/home/Home';
 import { LockScreen } from '@/features/lock/LockScreen';
@@ -16,6 +15,8 @@ import { useApplyTheme, useCoverPalette } from './ThemeRoot';
 import { UpdatePrompt } from './UpdatePrompt';
 
 const page = <K extends string>(load: () => Promise<Record<K, () => ReactNode>>, name: K) => lazy(async () => ({ default: (await load())[name] }));
+// The phone check is seen once per account and carries a large phone-number library, so it loads only when needed.
+const PhoneStep = page(() => import('@/features/auth/PhoneStep'), 'PhoneStep');
 const Diary = page(() => import('@/features/diary/Diary'), 'Diary');
 const OpenBook = page(() => import('@/features/diary/book/OpenBook'), 'OpenBook');
 const NewEntry = page(() => import('@/features/diary/NewEntry'), 'NewEntry');
@@ -61,7 +62,7 @@ function Cover({ children }: { children: ReactNode }) {
 function Inside({ verified }: { verified: boolean }) {
   const row = useSettingsReady();
   if (row === undefined) return <div className="desk" aria-busy="true" />;
-  if (!verified) return <Cover><PhoneStep /></Cover>;
+  if (!verified) return <Cover><Suspense fallback={<div className="desk" aria-busy="true" />}><PhoneStep /></Suspense></Cover>;
   if (!row?.onboardedAt) return <Onboarding />;
   return <Workspace />;
 }

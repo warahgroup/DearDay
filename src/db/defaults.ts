@@ -37,7 +37,7 @@ export const defaultSettings = (userId: string): Settings => ({
   paper: 'ruled', border: 'none', calendarStyle: 'planner', texture: true, weekStart: 1,
   welcomeMessage: '', homeSections: defaultHome(), homeSticker: 'free:potted-plant', showHomeSticker: true, showCalendarStickers: true,
   moodStickers: {}, favoriteStickers: [],
-  notifications: { enabled: false, events: true, tasks: true, reminders: true, birthdays: true, routines: false, routineTime: '20:00' },
+  notifications: { enabled: false, events: true, tasks: true, reminders: true, birthdays: true, routines: false, routineTime: '20:00', writing: false, writingTime: '21:00' },
   onboardedAt: null, motif: null, pageSound: false, recentStickers: [], look: 1,
 });
 

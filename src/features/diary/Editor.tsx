@@ -23,6 +23,7 @@ import { expandEvents } from '@/lib/recurrence';
 import { ACCEPT, addFiles } from '@/lib/media';
 import { askToKeep } from '@/lib/keep';
 import { promptFor } from '@/lib/prompts';
+import { PAGE_TEMPLATES, type PageTemplate } from '@/lib/pageTemplates';
 import { wordCount } from '@/lib/streak';
 import { ALL_WRITING_FONTS } from '@/lib/theme';
 import { MusicCard, MusicSheet, PhotoGrid, VoiceCard } from './Attachments';
@@ -187,6 +188,14 @@ function EditorInner({ entry }: { entry: Entry }) {
   const tray = sheet === 'sticker' && <StickerDock onClose={() => setSheet(null)} onPick={stick} />;
   const book = useAll('books')?.find((b) => b.id === draft.bookId);
   const words = wordCount(draft.text);
+  const useTemplate = (t: PageTemplate) => {
+    if (!editor) return;
+    editor.chain().setContent(t.html, { emitUpdate: true }).focus('start').run();
+    // Put the cursor on the first empty line under the first heading.
+    const pos = editor.state.doc.firstChild ? editor.state.doc.firstChild.nodeSize + 1 : 1;
+    editor.commands.setTextSelection(pos);
+    if (t.title && !latest.current.title) change({ title: t.title });
+  };
   const usePrompt = (q: string) => editor?.chain().focus('start').insertContentAt(0, `<blockquote><p>${q.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</p></blockquote><p></p>`).focus('end').run();
 
   return (
@@ -215,7 +224,7 @@ function EditorInner({ entry }: { entry: Entry }) {
       <div className={cx('writing-book', spread && 'two')} style={{ width: spread ? geo.w * 2 : geo.w }}>
         {spread && (
           <div className="pg left-leaf" data-side="left">
-            <div className="sticky top-[126px]"><Details entryId={entry.id} draft={draft} change={change} onPrompt={usePrompt} tall={window.innerHeight - 190} /></div>
+            <div className="sticky top-[126px]"><Details entryId={entry.id} draft={draft} change={change} onPrompt={usePrompt} onTemplate={useTemplate} tall={window.innerHeight - 190} /></div>
             {tray && <div className="dock-page">{tray}</div>}
           </div>
         )}
@@ -252,7 +261,7 @@ function EditorInner({ entry }: { entry: Entry }) {
           <StickerLayer stickers={draft.stickers} onChange={(stickers) => change({ stickers })} />
         </div>
       </div>
-      {!spread && <div className="writing-book" style={{ width: geo.w }}><div className="pg right-leaf" data-side="right"><Details entryId={entry.id} draft={draft} change={change} onPrompt={usePrompt} /></div></div>}
+      {!spread && <div className="writing-book" style={{ width: geo.w }}><div className="pg right-leaf" data-side="right"><Details entryId={entry.id} draft={draft} change={change} onPrompt={usePrompt} onTemplate={useTemplate} /></div></div>}
       {!spread && tray && <div className="dock-sheet">{tray}</div>}
 
       {sheet === 'voice' && <VoiceRecorder owner={{ type: 'entry', id: entry.id, date: draft.date }} onClose={() => setSheet(null)} />}
@@ -269,7 +278,7 @@ function EditorInner({ entry }: { entry: Entry }) {
   );
 }
 
-function Details({ entryId, draft, change, onPrompt, tall }: { entryId: string; draft: Content; change: (c: Partial<Content>) => void; onPrompt: (q: string) => void; tall?: number }) {
+function Details({ entryId, draft, change, onPrompt, onTemplate, tall }: { entryId: string; draft: Content; change: (c: Partial<Content>) => void; onPrompt: (q: string) => void; onTemplate: (t: PageTemplate) => void; tall?: number }) {
   const [skip, setSkip] = useState(0);
   const question = promptFor(draft.date, skip);
   const books = useAll('books') ?? [];
@@ -291,6 +300,10 @@ function Details({ entryId, draft, change, onPrompt, tall }: { entryId: string; 
             <div className="mt-2 -ml-3 flex flex-wrap gap-1">
               <Button small variant="ghost" onClick={() => onPrompt(question)}>Write about this</Button>
               <Button small variant="ghost" className="text-muted" onClick={() => setSkip(skip + 1)}>Another question</Button>
+            </div>
+            <p className="mt-3 border-t border-line pt-3 font-heading text-[1.05rem] text-primary-ink">Or start from a template</p>
+            <div className="mt-2 flex flex-wrap gap-1.5" data-testid="templates">
+              {PAGE_TEMPLATES.map((t) => <button key={t.id} type="button" className="chip" onClick={() => onTemplate(t)}>{t.name}</button>)}
             </div>
           </div>
         )}

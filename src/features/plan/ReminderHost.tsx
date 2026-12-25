@@ -26,8 +26,9 @@ export function ReminderHost() {
       if (stopped) return;
       const d = db();
       const now = Date.now();
-      const [events, tasks, reminders] = await Promise.all([all('events'), all('tasks'), all('reminders')]);
-      const due = alertsBetween({ events, tasks, reminders, prefs: prefs.current }, now - LOOK_BACK, now);
+      const [events, tasks, reminders, entries] = await Promise.all([all('events'), all('tasks'), all('reminders'), all('entries')]);
+      const written = new Set(entries.filter((e) => !e.isDraft && (e.text.trim() || e.title.trim())).map((e) => e.date));
+      const due = alertsBetween({ events, tasks, reminders, prefs: prefs.current, written }, now - LOOK_BACK, now);
       for (const a of due) {
         if (await d.fired.get(a.key)) continue;
         await d.fired.put({ key: a.key, firedAt: new Date().toISOString(), state: 'shown', until: null, title: a.title, body: a.body, url: a.url });

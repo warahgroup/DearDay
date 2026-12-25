@@ -105,6 +105,10 @@ export function Notifications() {
           {kinds.map((k) => <SwitchRow key={k.key} title={k.title} hint={k.hint} disabled={!n.enabled} checked={n.enabled && Boolean(n[k.key])} onChange={(v) => set({ [k.key]: v })} />)}
         </div>
         {n.enabled && n.routines && <Field label="Checklist nudge at" className="mt-4 max-w-40">{(id) => <Input id={id} type="time" value={n.routineTime} onChange={(e) => e.target.value && set({ routineTime: e.target.value })} />}</Field>}
+        <div className="mt-2 divide-y divide-line border-t border-line">
+          <SwitchRow title="Remind me to write" hint="Only on days when you have not written yet. It brings the day's question with it." disabled={!n.enabled} checked={n.enabled && !!n.writing} onChange={(v) => set({ writing: v })} />
+        </div>
+        {n.enabled && n.writing && <Field label="Writing reminder at" className="mt-4 max-w-40">{(id) => <Input id={id} type="time" value={n.writingTime ?? '21:00'} onChange={(e) => e.target.value && set({ writingTime: e.target.value })} />}</Field>}
       </Block>
     </>
   );
