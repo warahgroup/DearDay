@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { checkPin, clearLock, readLock, setLockAfter, setPin, validPin, waitAfter } from '@/lib/lock';
 import { PROMPTS, promptFor } from '@/lib/prompts';
-import { wordCount, writingStreak } from '@/lib/streak';
+import { wordCount, writingHabit, writingStreak } from '@/lib/streak';
 
 const store = new Map<string, string>();
 Object.assign(globalThis, {
@@ -122,5 +122,21 @@ describe('round two', async () => {
     expect(txt).not.toContain('Page 4');
     expect(txt).toContain('# Loose pages');
     expect(txt).toContain('3 pages');
+  });
+});
+
+describe('writing habit', () => {
+  const p = (date: string) => ({ date, isDraft: false, deletedAt: null, text: 'x', title: '' });
+  it('counts days, the longest run and a clear favourite weekday', () => {
+    // 2026-12-06 and 13 and 20 are Sundays.
+    const list = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-20'].map(p);
+    expect(writingHabit(list, '2026-12-01', '2026-12-31')).toEqual({ days: 6, span: 31, longest: 3, weekday: 0 });
+  });
+  it('stays quiet about a favourite day when there is no clear one', () => {
+    expect(writingHabit(['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].map(p), '2026-12-01', '2026-12-31').weekday).toBeNull();
+    expect(writingHabit([p('2026-12-06')], '2026-12-01', '2026-12-31').weekday).toBeNull();
+  });
+  it('only looks inside the period', () => {
+    expect(writingHabit(['2026-11-30', '2026-12-01'].map(p), '2026-12-01', '2026-12-31')).toMatchObject({ days: 1, longest: 1 });
   });
 });

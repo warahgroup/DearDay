@@ -68,9 +68,13 @@ describe('look', () => {
       it(`${p.name} is readable in ${name}`, () => {
         const v = paletteVars(c);
         expect(contrast(v['--text'], v['--page'])).toBeGreaterThanOrEqual(7);
-        expect(contrast(v['--muted'], v['--page'])).toBeGreaterThanOrEqual(4.5);
+        for (const bg of ['--page', '--wash', '--page-deep']) expect(contrast(v['--muted'], v[bg])).toBeGreaterThanOrEqual(4.5);
         expect(contrast(v['--on-button'], v['--button'])).toBeGreaterThanOrEqual(4.5);
         expect(contrast(v['--primary-ink'], v['--page'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(v['--accent-ink'], v['--page'])).toBeGreaterThanOrEqual(4.5);
+        // Today's date and chosen chips set the inks on their own washes.
+        expect(contrast(v['--accent-ink'], v['--wash-accent'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(v['--primary-ink'], v['--wash-primary'])).toBeGreaterThanOrEqual(4.5);
         expect(contrast(v['--on-bg'], v['--bg'])).toBeGreaterThanOrEqual(4.5);
       });
 });

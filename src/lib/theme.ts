@@ -106,18 +106,24 @@ export const bindingVars = (b: Binding): Record<string, string> => ({ '--cloth':
 /** Turns eight chosen colours into every token the interface uses. */
 export function paletteVars(c: Palette): Record<string, string> {
   const dark = luminance(c.page) < 0.2;
+  const washAccent = mix(c.page, c.accent, dark ? 0.2 : 0.16), washPrimary = mix(c.page, c.primary, dark ? 0.16 : 0.1);
+  // Inks are also set on their own tinted washes (today's date, chosen chips), so they must read on those too.
+  const both = (color: string, wash: string) => readable(readable(color, c.page), wash);
+  const wash = mix(c.page, c.secondary, dark ? 0.2 : 0.16), deep = mix(c.page, c.background, dark ? 0.45 : 0.28);
+  // Quiet text also sits on cards and the deeper paper, so it is checked against those as well.
+  const muted = [wash, deep].reduce((m, bg) => readable(m, bg), readable(mix(c.text, c.page, 0.36), c.page));
   return {
     '--bg': c.background, '--page': c.page, '--primary': c.primary, '--secondary': c.secondary,
     '--accent': c.accent, '--text': c.text, '--border': c.border, '--button': c.button,
     '--on-button': inkOn(c.button), '--on-primary': inkOn(c.primary), '--on-accent': inkOn(c.accent), '--on-secondary': inkOn(c.secondary),
-    '--primary-ink': readable(c.primary, c.page), '--accent-ink': readable(c.accent, c.page),
+    '--primary-ink': both(c.primary, washPrimary), '--accent-ink': both(c.accent, washAccent),
     '--danger': readable('#b3372a', c.page),
-    '--muted': readable(mix(c.text, c.page, 0.36), c.page),
+    '--muted': muted,
     '--on-bg': readable(c.text, c.background), '--on-bg-muted': readable(mix(c.text, c.background, 0.25), c.background),
-    '--page-deep': mix(c.page, c.background, dark ? 0.45 : 0.28),
-    '--wash': mix(c.page, c.secondary, dark ? 0.2 : 0.16),
-    '--wash-primary': mix(c.page, c.primary, dark ? 0.16 : 0.1),
-    '--wash-accent': mix(c.page, c.accent, dark ? 0.2 : 0.16),
+    '--page-deep': deep,
+    '--wash': wash,
+    '--wash-primary': washPrimary,
+    '--wash-accent': washAccent,
     '--line': mix(c.border, c.page, 0.35),
     '--shadow': dark ? '0 0% 0%' : shadowHsl(c.text),
     '--shadow-strength': dark ? '0.5' : '0.16',

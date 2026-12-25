@@ -187,7 +187,7 @@ function NotePage({ note, folders, tags, onClose }: { note: Note; folders: Folde
         <input aria-label="Note title" placeholder="Title" autoFocus={!note.title && !note.body} maxLength={160} value={v.title} onChange={(e) => set({ title: e.target.value })} className="w-full bg-transparent font-heading text-[2.2rem] text-primary-ink outline-none placeholder:text-muted" />
         <textarea aria-label="Note text" placeholder="What are you thinking about?" value={v.body} onChange={(e) => set({ body: e.target.value })} className="field-sizing-content mt-3 min-h-36 w-full resize-none bg-transparent text-[1.08rem] leading-relaxed outline-none placeholder:text-muted" />
         <section className="mt-4" aria-label="Checklist">
-          <h3 className="mb-1 flex items-center gap-2 text-xl text-primary-ink"><ListChecks size={18} />Checklist</h3>
+          <h2 className="mb-1 flex items-center gap-2 text-xl text-primary-ink"><ListChecks size={18} />Checklist</h2>
           <ul>
             {list.map((c, i) => (
               <li key={c.id} className="flex items-center gap-3 border-b border-line">

@@ -73,7 +73,7 @@ export function StandingBook({ book, pages = 0, className }: { book: Binding; pa
       <span className="standing-back" />
       <span className="standing-pages" />
       <span className="standing-top" />
-      <span className="standing-spine"><i /><b>{book.name}</b><i /></span>
+      <span className="standing-spine" aria-hidden><i /><b>{book.name}</b><i /></span>
       <span className="standing-front"><CoverFace book={book} /></span>
       {book.ribbon && <span className="standing-ribbon" style={{ background: book.ribbon }} />}
     </span>

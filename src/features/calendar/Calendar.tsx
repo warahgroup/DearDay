@@ -100,7 +100,9 @@ function Month({ date, weekStart, look, occ, entries, moods, stickers, onPick, o
     <div>
       <div className="grid grid-cols-7">{days.slice(0, 7).map((d) => <span key={d} className="pb-1.5 text-center font-heading text-[1.06rem] text-muted italic sm:pl-2 sm:text-left">{fmtWeekdayShort(d)}</span>)}</div>
       <div ref={grid} role="grid" aria-label={fmtMonth(date)} onKeyDown={keys} className={cx('grid grid-cols-7', look === 'planner' && 'overflow-hidden rounded-card border border-border', look === 'blocks' && 'gap-1.5', look === 'minimal' && 'border-t border-border')}>
-        {days.map((d, i) => {
+        {/* Each week is a row for screen readers; display: contents leaves the seven-column layout alone. */}
+        {Array.from({ length: days.length / 7 }, (_, w) => <div key={w} role="row" className="contents">{days.slice(w * 7, w * 7 + 7).map((d, j) => {
+          const i = w * 7 + j;
           const list = occ.filter((o) => occursOn(o, d));
           const pages = entries.filter((e) => e.date === d);
           const mood = moods.find((m) => m.id === d);
@@ -130,7 +132,7 @@ function Month({ date, weekStart, look, occ, entries, moods, stickers, onPick, o
               {stuck && <Sticker id={stuck} alt="" className="pointer-events-none absolute right-0.5 bottom-0.5 size-6 sm:size-11" size="" />}
             </div>
           );
-        })}
+        })}</div>)}
       </div>
     </div>
   );

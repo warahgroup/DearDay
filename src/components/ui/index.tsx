@@ -190,7 +190,7 @@ export function Empty({ art, picture, title, children, action }: { art?: ReactNo
   return (
     <div className="mx-auto grid max-w-md justify-items-center gap-2.5 px-4 py-10 text-center">
       {picture ? <img src={picture} alt="" className="mb-1 h-44 w-auto object-contain" /> : art}
-      <h3 className="text-2xl text-primary-ink">{title}</h3>
+      <h2 className="text-2xl text-primary-ink">{title}</h2>
       {children && <p className="text-muted">{children}</p>}
       {action && <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
