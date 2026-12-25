@@ -14,6 +14,7 @@ import { askPermission, permission } from '@/features/plan/notify';
 import { Sticker, useMyStickers } from '@/features/stickers/library';
 import { fmtDate, localDateOf } from '@/lib/dates';
 import { ACCEPT_IMAGES, checkFile } from '@/lib/media';
+import { LockSettings } from '@/features/lock/LockSettings';
 import { Avatar } from './Avatar';
 import { Block } from './parts';
 
@@ -136,10 +137,11 @@ export function Privacy() {
         <ul className="grid list-disc gap-2 pl-5">
           <li>Everything is kept on this device, in your browser's storage, so it opens without the internet.</li>
           <li>{isDemo ? 'This demo has no backup. Clearing this site from your browser erases your diary, so export a copy now and then.' : isPractice() ? 'In practice mode, backups go to a folder on this PC. Nothing is sent to the internet.' : 'A backup is kept in your own area of the cloud database, which other accounts cannot read.'}</li>
-          <li>Pages are not end-to-end encrypted. Anyone who can unlock this device and this browser can open your diary, so use a screen lock.</li>
+          <li>Pages are not end-to-end encrypted. Anyone who can unlock this device and this browser can open your diary, so use a screen lock, or the PIN below.</li>
           <li>DearDay does not read your pages to show ads, and no AI service is connected to it.</li>
         </ul>
       </Block>
+      <Block title="Lock with a PIN" hint="Asks for a PIN before anyone can read your diary on this device. It hides your pages; it does not encrypt them."><LockSettings /></Block>
       <Block title="Take your diary with you" hint="Export everything as one file, whenever you like."><Link to="/space/storage" className="btn btn-line">Go to export</Link></Block>
       <Block title="Sign out"><Button variant="line" onClick={() => void leave()}><LogOut size={18} />Sign out</Button></Block>
       <Block title="Delete account" hint="Erases your pages, photos, plans and stickers here and in the backup. This cannot be undone, and bought packs are lost."><Button variant="danger" disabled={!online} onClick={() => setDeleting(true)}><Trash2 size={18} />Delete my account</Button>{!online && <p className="mt-2 text-sm text-muted">This needs the internet.</p>}</Block>

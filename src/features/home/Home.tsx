@@ -24,6 +24,12 @@ import { ReminderSheet, TaskSheet } from '@/features/plan/TaskSheet';
 import { Sticker } from '@/features/stickers/library';
 import { StickerPicker } from '@/features/stickers/StickerPicker';
 import { assistantNotes, isCelebration } from '@/lib/assistant';
+import { promptFor } from '@/lib/prompts';
+import { isDemo } from '@/backend';
+import { download, exportAll } from '@/lib/backup';
+import { markExported, needsBackup, snoozeNudge } from '@/lib/keep';
+import { toast, toastError } from '@/app/ui';
+import { writingStreak } from '@/lib/streak';
 import { addDays, fmtLong, fmtTime, localDateOf, relativeDay, today } from '@/lib/dates';
 import { expandEvents, isOverdue, occursOn, taskDoneOn, taskIsOn } from '@/lib/recurrence';
 
@@ -57,6 +63,7 @@ export function Home() {
           {s.showHomeSticker && <Sticker id={s.homeSticker} alt="" size="" className="size-24 shrink-0 max-[1179px]:hidden" style={{ rotate: '5deg' }} />}
         </header>
         <DeskDiary />
+        {isDemo && <BackupNudge />}
         {render('left')}
       </div>
       <div className="flex flex-col gap-10">
@@ -86,17 +93,52 @@ function DeskDiary() {
   if (!book) return <Link to="/diary" className="btn btn-solid justify-self-start">Make your first diary</Link>;
   const mine = entries.filter((e) => e.bookId === book.id);
   const todays = mine.find((e) => e.date === today());
+  const streak = writingStreak(entries, today());
   return (
     <section className="desk-diary" aria-label="Your diary">
       <button type="button" aria-label={`Open ${book.name}`} onClick={open(book.id)}><CoverFace book={book} /></button>
       <div className="min-w-0">
         <h2 className="truncate text-[1.75rem] text-primary-ink">{book.name}</h2>
-        <p className="aside mt-0.5">{mine.length ? `${mine.length} ${mine.length === 1 ? 'page' : 'pages'} kept` : 'Every page is still blank'}</p>
-        <p className="mt-2 leading-snug">{todays ? <>You wrote <span className="font-semibold">{todays.title || 'a page'}</span> today.</> : 'Today’s page is waiting for you.'}</p>
+        <p className="aside mt-0.5">{mine.length ? `${mine.length} ${mine.length === 1 ? 'page' : 'pages'} kept` : 'Every page is still blank'}{streak.days > 1 && <span data-testid="streak">{`, ${streak.days} days in a row`}</span>}</p>
+        <p className="mt-2 leading-snug">{todays ? <>You wrote <span className="font-semibold">{todays.title || 'a page'}</span> today.</> : streak.days > 0 ? `Write today to keep your ${streak.days}-day run going.` : 'Today’s page is waiting for you.'}</p>
+        {!todays && <p className="mt-2 font-diary text-[1.2rem] leading-snug text-primary-ink" data-testid="home-prompt">“{promptFor(today())}”</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          {todays ? <Link to={`/diary/${todays.id}/edit`} className="btn btn-solid btn-sm"><PenLine size={16} />Keep writing</Link> : <Link to={`/diary/new?book=${book.id}`} className="btn btn-solid btn-sm"><PenLine size={16} />Write today’s page</Link>}
+          {todays ? <Link to={`/diary/${todays.id}/edit`} className="btn btn-solid btn-sm"><PenLine size={16} />Keep writing</Link> : <>
+            <Link to={`/diary/new?book=${book.id}`} className="btn btn-solid btn-sm"><PenLine size={16} />Write today’s page</Link>
+            <Link to={`/diary/new?book=${book.id}&prompt=0`} className="btn btn-line btn-sm">Answer this question</Link>
+          </>}
           <Link to="/diary" className="btn btn-ghost btn-sm">All diaries</Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** This demo keeps pages only in the browser, so it reminds the person to save a copy now and then. */
+function BackupNudge() {
+  const entries = useAll('entries');
+  const [, redraw] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const pages = (entries ?? []).filter((e) => !e.isDraft).length;
+  if (!entries || !needsBackup(pages)) return null;
+  const save = async () => {
+    setBusy(true);
+    try {
+      const { blob } = await exportAll(true, () => {});
+      download(blob, `dearday-${today()}.json`);
+      markExported();
+      toast('Saved a copy. Keep the file somewhere private.');
+      redraw((n) => n + 1);
+    } catch (e) { toastError(e); } finally { setBusy(false); }
+  };
+  return (
+    <section className="slip" data-testid="backup-nudge">
+      <span className="tape -top-2.5 left-1/2 -translate-x-1/2 -rotate-2" />
+      <h2 className="font-heading text-[1.2rem] text-primary-ink">Keep a copy of your diary</h2>
+      <p className="mt-1 leading-snug">Your {pages} pages live only in this browser. Clearing it would erase them, so save a copy to your device.</p>
+      <div className="mt-2 -ml-3 flex flex-wrap gap-1">
+        <Button small variant="ghost" busy={busy} onClick={() => void save()}>Save a copy now</Button>
+        <button type="button" className="btn btn-sm text-muted" onClick={() => { snoozeNudge(); redraw((n) => n + 1); }}>Remind me next week</button>
       </div>
     </section>
   );

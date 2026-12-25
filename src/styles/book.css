@@ -87,7 +87,7 @@
 .pg-frame[data-border='tape']::before, .pg-frame[data-border='tape']::after { content: ''; position: absolute; width: 84px; height: 23px; background: repeating-linear-gradient(115deg, color-mix(in srgb, var(--secondary) 86%, transparent) 0 8px, color-mix(in srgb, var(--secondary) 55%, white) 8px 16px); opacity: 0.9; box-shadow: 0 1px 2px rgb(0 0 0 / 0.16); }
 .pg-frame[data-border='tape']::before { left: -38px; top: 0; rotate: -38deg; } .pg-frame[data-border='tape']::after { right: -38px; top: 0; rotate: 38deg; }
 .pg-head { position: absolute; top: 25px; left: 43px; right: 43px; display: flex; justify-content: center; font: italic 0.95rem/1.2 var(--font-heading); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pg-foot { position: absolute; inset: auto 30px 7px; height: 36px; display: flex; align-items: center; gap: 2px; color: var(--muted); z-index: 11; }
+.pg-foot { position: absolute; inset: auto 50px 7px; height: 36px; display: flex; align-items: center; gap: 2px; color: var(--muted); z-index: 11; }
 .pg-foot .num { flex: 1; text-align: center; font: 0.98rem var(--font-heading); }
 .pg-foot .btn { min-height: 32px; padding-inline: 10px; font-family: var(--font-heading); font-weight: 400; font-size: 1.02rem; }
 .ink span[style*='font-size'] { line-height: 0; }
@@ -109,7 +109,7 @@
 .cover-leaf > * { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .cover-leaf > .in { transform: rotateY(180deg); background: var(--weave) 0 0 / 192px, var(--c); border-radius: 6px 2px 2px 6px; padding: 9px 2px 9px 9px; }
 .ribbon { position: absolute; z-index: 12; width: 13px; background: linear-gradient(90deg, rgb(0 0 0 / 0.2), transparent 30%, rgb(255 255 255 / 0.2) 60%, rgb(0 0 0 / 0.14)), var(--rb); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%); }
-.corner-lift { position: absolute; bottom: 0; width: 74px; height: 74px; z-index: 13; cursor: grab; touch-action: none; }
+.corner-lift { position: absolute; bottom: 0; width: 46px; height: 46px; z-index: 13; cursor: grab; touch-action: none; }
 .corner-lift::after { content: ''; position: absolute; bottom: 0; width: 26px; height: 26px; transition: transform 180ms var(--ease-out-strong); }
 .corner-lift.r { right: 0; } .corner-lift.l { left: 0; }
 .corner-lift.r::after { right: 0; transform-origin: 100% 100%; background: linear-gradient(315deg, rgb(60 38 14 / 0.2) 49%, rgb(40 24 8 / 0.5) 50%, rgb(120 90 50 / 0.22) 55%, rgb(255 250 236 / 0.4) 74%, rgb(60 38 14 / 0.16) 98%); }

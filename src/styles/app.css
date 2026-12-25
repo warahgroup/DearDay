@@ -287,3 +287,23 @@ dialog.sheet.closing { opacity: 0; transform: scale(0.98); transition-duration: 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-property: opacity, background-color, color, border-color !important; scroll-behavior: auto !important; }
 }
+
+/* Printing one diary page: only the clean sheet goes on paper. */
+.print-only { display: none; }
+@media print {
+  @page { margin: 18mm 16mm; }
+  body > *:not(.print-only) { display: none !important; }
+  body { background: #fff !important; }
+  .print-only { display: block; color: #222; background: #fff; }
+  .print-date { font-family: var(--font-heading); font-style: italic; color: #8a4a3a; font-size: 12pt; }
+  .print-title { font-family: var(--font-heading); font-size: 24pt; margin: 4pt 0 14pt; color: #2d3b2d; }
+  .print-body { font-family: var(--entry-font, var(--font-diary)); font-size: 14pt; line-height: 1.6; }
+  .print-body p { margin: 0 0 8pt; }
+  .print-body blockquote { border-left: 3px solid #bbb; padding-left: 10pt; font-style: italic; color: #555; }
+  .print-photos { display: flex; flex-wrap: wrap; gap: 10pt; margin-top: 14pt; break-inside: avoid; }
+  .print-photos figure { width: 46%; margin: 0; break-inside: avoid; }
+  .print-photos img { width: 100%; border: 6pt solid #fff; box-shadow: 0 0 0 1px #ddd; }
+  .print-photos figcaption { font-family: var(--font-diary); text-align: center; font-size: 11pt; }
+  .print-tags { margin-top: 14pt; color: #666; font-size: 10pt; }
+  .print-foot { margin-top: 24pt; color: #999; font-size: 9pt; font-family: var(--font-heading); font-style: italic; }
+}

@@ -7,6 +7,8 @@ import { Onboarding } from '@/features/auth/Onboarding';
 import { PhoneStep } from '@/features/auth/PhoneStep';
 import { Welcome } from '@/features/auth/Welcome';
 import { Home } from '@/features/home/Home';
+import { LockScreen } from '@/features/lock/LockScreen';
+import { useAutoLock, useLocked } from '@/features/lock/useLock';
 import { ReminderHost } from '@/features/plan/ReminderHost';
 import { Shell } from './Shell';
 import { useSession } from './session';
@@ -66,6 +68,10 @@ function Inside({ verified }: { verified: boolean }) {
 
 function Workspace() {
   useApplyTheme(useSettings());
+  useAutoLock();
+  const locked = useLocked();
+  // The whole workspace leaves the page while locked, so nothing behind the lock can be read or typed into.
+  if (locked) return <LockScreen />;
   return (
     <Shell>
       <Suspense fallback={<Wait />}>

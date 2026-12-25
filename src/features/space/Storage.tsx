@@ -10,6 +10,7 @@ import { useOnline } from '@/db/hooks';
 import { resolveConflict, retryFailed, useSync, type Resolution } from '@/db/sync';
 import type { Base, Conflict, SyncTable } from '@/db/types';
 import { download, exportAll, importAll } from '@/lib/backup';
+import { lastExported, markExported } from '@/lib/keep';
 import { fmtBytes, fmtDateTime, today } from '@/lib/dates';
 import { Block } from './parts';
 
@@ -40,6 +41,7 @@ export function Storage() {
     try {
       const { blob, missing } = await exportAll(withFiles, (i, n) => setStep(`Packing file ${i + 1} of ${n}…`));
       download(blob, `dearday-${today()}.json`);
+      markExported();
       toast(missing ? `Exported, but ${missing} ${missing === 1 ? 'file is' : 'files are'} not on this device and could not be fetched.` : 'Exported. Check your downloads.');
     } catch (e) { toastError(e); } finally { setStep(''); }
   };
@@ -76,6 +78,7 @@ export function Storage() {
           <Button variant="line" busy={!!step} onClick={() => void save(false)}>Export without photos</Button>
           <Button variant="line" busy={!!step} onClick={() => file.current?.click()}><Upload size={18} />Import a backup</Button>
         </div>
+        {lastExported() && !step && <p className="mt-3 text-sm text-muted">Last exported {fmtDateTime(lastExported()!)}.</p>}
         {step && <p role="status" className="mt-3 text-sm font-semibold">{step}</p>}
         <input ref={file} type="file" hidden accept="application/json,.json" onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ''; }} />
       </Block>

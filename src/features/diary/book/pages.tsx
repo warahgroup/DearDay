@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CalendarHeart, FolderHeart, MoreHorizontal, PenLine, Star, Trash2 } from 'lucide-react';
+import { CalendarHeart, FolderHeart, MoreHorizontal, PenLine, Printer, Star, Trash2 } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useMotif } from '@/app/ThemeRoot';
@@ -13,6 +13,7 @@ import { Sticker } from '@/features/stickers/library';
 import { art, monthFlower } from '@/lib/artwork';
 import { fmtDate, fmtLong, today } from '@/lib/dates';
 import { deleteEntry } from '../entryActions';
+import { PrintPage } from '../PrintPage';
 import type { Binding } from './covers';
 import { EntryFlow, PAD, RULE, writingStyle, type Geo } from './flow';
 
@@ -149,6 +150,7 @@ function PageTags({ entry }: { entry: Entry }) {
 
 function PageFoot({ entry, number }: { entry: Entry; number: number }) {
   const [collect, setCollect] = useState(false);
+  const [printing, setPrinting] = useState(false);
   return (
     <div className="pg-foot">
       <Link to={`/diary/${entry.id}/edit`} className="btn btn-ghost btn-sm"><PenLine size={15} />Edit</Link>
@@ -158,11 +160,13 @@ function PageFoot({ entry, number }: { entry: Entry; number: number }) {
         {(close) => (
           <>
             <MenuItem icon={<FolderHeart size={18} />} onClick={() => { close(); setCollect(true); }}>Add to a collection</MenuItem>
+            <MenuItem icon={<Printer size={18} />} onClick={() => { close(); setPrinting(true); }}>Print or save as PDF</MenuItem>
             <MenuItem danger icon={<Trash2 size={18} />} onClick={() => { close(); void deleteEntry(entry.id); }}>Delete page</MenuItem>
           </>
         )}
       </Menu>
       {collect && <AddToCollection item={{ type: 'entry', id: entry.id }} onClose={() => setCollect(false)} />}
+      {printing && <PrintPage entry={entry} onDone={() => setPrinting(false)} />}
     </div>
   );
 }
